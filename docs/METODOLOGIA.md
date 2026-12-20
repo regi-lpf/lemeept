@@ -30,3 +30,14 @@ A data exibida corresponde à geração do JSON. Para reconstruir uma execução
 A versão histórica de 20/11/2026 contém 112 defesas e 224 produções contabilizadas. Há 38 bases com marca de curadoria humana. O fluxo anterior atribuía confiança alta na aprovação. O JSON publicado não permite reconstruir a confiança original desses casos. A correção vale para novas decisões e não altera retroativamente o acervo.
 
 Para estudos comparativos, preserve a mesma amostra e documente as divergências por campo, as abstenções e o custo de chamadas e repetições. Mudanças de modelo, prompt ou formato de representação ficam para estudo próprio. Antes de usar um provedor externo, confira o conteúdo enviado, as regras institucionais e a autorização aplicável. Mantenha credenciais, PDFs e intermediários fora do repositório.
+
+## Revisões manuais de baixa prioridade
+
+Referência para a curadoria do acervo de 20/11/2026. Os casos abaixo permanecem na base. Não exigem mudança de esquema, deduplicação automática ou reprocessamento em lote.
+
+| Registro | Evidência disponível | Conferência manual |
+| --- | --- | --- |
+| EPT-0096 e EPT-0101 | A listagem do IFC vincula as duas defesas ao [mesmo registro no eduCAPES](https://educapes.capes.gov.br/handle/capes/584995). O painel registra livro digital para EPT-0096 e vídeo para EPT-0101. O repositório identifica um vídeo. | Conferir a autoria e os apêndices das duas dissertações, localizar o produto de EPT-0096 e confirmar o vínculo de EPT-0101. Preservar os dois IDs. |
+| EPT-0097 | Há abstenção na classificação da base epistemológica e evidência na introdução, p. 22. O caso consta no [CSV de revisão](../public/revisao_epistemologica_pendente.csv). | Ler a passagem no contexto e decidir entre aprovar uma base fundamentada ou manter o valor nulo. Preservar a confiança original. |
+
+Ao resolver um caso, registrar ID, fonte consultada, data, decisão e justificativa no registro de manutenção. Se a evidência continuar insuficiente, manter a pendência. Mudanças no acervo dependem de autorização específica.
