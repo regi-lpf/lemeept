@@ -404,6 +404,34 @@ class TestFrontendSmoke(unittest.TestCase):
         finally:
             context.close()
 
+    def test_detalhes_teclado_e_tela_estreita(self) -> None:
+        context, page, page_errors, console_errors = self._abrir_pagina(
+            {"/public/painel-ept-v4.json": (json.dumps(_fixture_mista()), "application/json; charset=utf-8")}
+        )
+        try:
+            for largura in (1366, 390):
+                with self.subTest(largura=largura):
+                    page.set_viewport_size({"width": largura, "height": 844})
+                    page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+                    abrir = page.locator(".leme-card-detail-btn").first
+                    abrir.wait_for()
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), largura)
+                    if largura == 390:
+                        self.assertEqual(page.locator("#leme-filtro-ano").evaluate("e => getComputedStyle(e).fontSize"), "16px")
+                    abrir.press("Enter")
+                    self.assertEqual(page.evaluate("document.activeElement.id"), "leme-modal-close")
+                    page.keyboard.press("Shift+Tab")
+                    self.assertTrue(page.evaluate("document.activeElement.closest('[role=dialog]') !== null"))
+                    page.keyboard.press("Tab")
+                    self.assertEqual(page.evaluate("document.activeElement.id"), "leme-modal-close")
+                    page.keyboard.press("Escape")
+                    self.assertTrue(abrir.evaluate("e => document.activeElement === e"))
+                    self.assertEqual(page.locator("#leme-modal-backdrop").get_attribute("aria-hidden"), "true")
+            self.assertEqual(page_errors, [])
+            self.assertEqual(console_errors, [])
+        finally:
+            context.close()
+
     def test_recorte_graficos_e_exportacao_por_defesa(self) -> None:
         payload = _fixture_mista()
         # Outras opções de ano e de linha permanecem nos respectivos gráficos.
@@ -548,6 +576,7 @@ class TestFrontendSmoke(unittest.TestCase):
             page.click("button[data-escopo='todas']")
             page.click("button[data-open-ranking='autor_referenciado']")
             self.assertIn("is-open", page.locator("#leme-modal-backdrop").get_attribute("class") or "")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "leme-ranking-busca")
             page.fill("#leme-ranking-busca", "Freire")
             page.locator("#leme-ranking-busca").press("Escape")
             self.assertIn("is-open", page.locator("#leme-modal-backdrop").get_attribute("class") or "")

@@ -49,7 +49,7 @@ letter-spacing: normal;
 text-transform: none;
 }
 #leme-painel-ept :focus-visible {
-outline: 3px solid rgba(59, 71, 229, .45);
+outline: 3px solid var(--leme-primary);
 outline-offset: 2px;
 border-radius: 10px;
 }
@@ -1372,7 +1372,7 @@ padding: 18px;
 opacity: 0;
 visibility: hidden;
 pointer-events: none;
-transition: opacity .18s ease, visibility .18s ease;
+transition: opacity .18s ease;
 }
 #leme-painel-ept .leme-modal-backdrop.is-open {
 opacity: 1;
@@ -1731,6 +1731,21 @@ grid-template-columns: 1fr;
 }
 }
 @media (max-width: 720px) {
+#leme-painel-ept .leme-search,
+#leme-painel-ept .leme-ranking-search,
+#leme-painel-ept .leme-field select,
+#leme-painel-ept .leme-sort-select {
+font-size: 16px;
+}
+#leme-painel-ept .leme-export-btn,
+#leme-painel-ept .leme-card-detail-btn,
+#leme-painel-ept .leme-modal-close {
+font-size: 14px;
+min-height: 44px;
+}
+#leme-painel-ept #leme-graficos .leme-panel-head p {
+font-size: 14px;
+}
 #leme-painel-ept {
 padding: 16px;
 border-radius: 20px;
