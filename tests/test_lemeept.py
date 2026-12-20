@@ -939,12 +939,34 @@ class TestStep4Compile(unittest.TestCase):
             rec_final = saida2.defesas[0]
             self.assertEqual(rec_final.dissertacao.base_epistemologica.valor, "Pedagogia Histórico-Crítica")
             self.assertTrue(rec_final.dissertacao.base_epistemologica.curado_humano)
+            self.assertEqual(rec_final.dissertacao.base_epistemologica.confianca, "media")
             self.assertFalse(rec_final.dissertacao.base_epistemologica.revisao_pendente)
             self.assertEqual(rec_final.indice_busca.texto_busca_normalizado, "")
             rec_persistido = json.loads((rec_dir / "EPT-0902.json").read_text(encoding="utf-8"))
             self.assertIn("pedagogia historico critica", rec_persistido["indice_busca"]["texto_busca_normalizado"])
             raw_json = (dist_dir / "painel-ept-v4.json").read_text(encoding="utf-8")
             self.assertNotIn("\n  ", raw_json)
+
+            for decisao in ("APROVADO", "MANTER_NULO"):
+                with self.subTest(decisao=decisao):
+                    pendente = reg.model_dump(mode="json")
+                    pendente["dissertacao"]["base_epistemologica"].update(confianca="abstencao", candidato=None)
+                    (rec_dir / "EPT-0902.json").write_text(json.dumps(pendente), encoding="utf-8")
+                    rows[0]["status_curadoria"] = decisao
+                    rows[0]["candidato_sugerido"] = ""
+                    rows[0]["base_epistemologica_aprovada"] = "Teoria Crítica" if decisao == "APROVADO" else ""
+                    with csv_path.open("w", encoding="utf-8-sig", newline="") as f:
+                        writer = csv.DictWriter(f, fieldnames=list(rows[0]), delimiter=";")
+                        writer.writeheader()
+                        writer.writerows(rows)
+                    self.assertEqual(aplicar_curadoria_csv(records_dir=rec_dir, relatorio_revisao=csv_path), 1)
+                    final = compilar_pipeline_v4(records_dir=rec_dir, output_dir=dist_dir)
+                    revisada = final.defesas[0].dissertacao.base_epistemologica
+                    self.assertEqual(revisada.confianca, "abstencao")
+                    self.assertTrue(revisada.curado_humano)
+                    self.assertFalse(revisada.revisao_pendente)
+                    self.assertEqual(revisada.valor, "Teoria Crítica" if decisao == "APROVADO" else None)
+                    self.assertFalse(csv_path.exists())
 
     def test_compilar_reconcilia_autores_entre_registros_e_eh_idempotente(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1777,6 +1799,7 @@ class TestAuditWave1SecurityAndIO(unittest.TestCase):
             salvo = json.loads((records_dir / "EPT-0010.json").read_text(encoding="utf-8"))
             self.assertEqual(salvo["dissertacao"]["base_epistemologica"]["valor"], "Teoria Crítica")
             self.assertTrue(salvo["dissertacao"]["base_epistemologica"]["curado_humano"])
+            self.assertEqual(salvo["dissertacao"]["base_epistemologica"]["confianca"], "baixa")
 
     def test_loader_escapa_fechamento_script_e_extract_retorna_codigo_erro(self):
         from lemeept_extractor.frontend_builder import DEFAULT_FRONTEND_CONFIG, renderizar_loader_template

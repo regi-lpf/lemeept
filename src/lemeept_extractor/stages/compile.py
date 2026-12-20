@@ -133,7 +133,6 @@ def aplicar_curadoria_csv(
                 valor_norm, _ = normalizar_base_epistemologica(valor_final)
                 base["valor"] = valor_norm
                 base["candidato"] = None
-                base["confianca"] = "alta"
                 base["revisao_pendente"] = False
                 base["curado_humano"] = True
                 if justificativa_editada:
