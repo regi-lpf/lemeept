@@ -14,7 +14,7 @@ Este repositório abriga dois componentes desacoplados e complementares:
 | Documento | Responsabilidade Única |
 | :--- | :--- |
 | **[README.md](README.md)** | Visão geral do projeto, guias rápidos (outra instituição e instância IFC), Elementor, testes e build. |
-| **[docs/MANUTENCAO.md](docs/MANUTENCAO.md)** | Revisão inicial, fluxo SDD, validações e publicação da Bússola EPT. |
+| **[docs/MANUTENCAO.md](docs/MANUTENCAO.md)** | Guia canônico dos ciclos de manutenção, procedimentos e critérios de aceite da Bússola EPT. |
 | **[CHANGELOG.md](CHANGELOG.md)** | Histórico de versões (`v0.4.1-beta` e `v0.4.0-beta`: pipeline universalizada, auditoria anti-overengineering, performance e smoke tests E2E). |
 | **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)** | Diagrama de fluxo Mermaid, estrutura modular, mapa de diretórios e regras de governança. |
 | **[docs/CONTRATO_DADOS.md](docs/CONTRATO_DADOS.md)** | Taxonomia CAPES/ProfEPT (Linhas, MPs, 9 Tipos, 5 Públicos, 8 Níveis, 7 Matrizes) e regras de evidência. |

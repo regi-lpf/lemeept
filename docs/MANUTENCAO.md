@@ -1,6 +1,14 @@
 # Manutenção do extractor e da Bússola EPT
 
-O LEME precisa publicar dados que pesquisadores possam conferir e que outro mantenedor consiga atualizar. Este plano orienta a equipe voluntária do Portal. Os ciclos abaixo são propostas de trabalho. A revisão inicial da v0.4.1-beta deixou pendentes a execução completa dos testes e a conferência das proteções remotas e do WordPress.
+Este é o **guia canônico de manutenção** do extractor e da Bússola EPT. O [README](../README.md) descreve a instalação e os comandos. A [CI](../.github/workflows/ci.yml) define os ambientes automatizados. Registre resultados de cada execução no PR ou na issue e mantenha aqui os procedimentos reutilizáveis.
+
+## Como coordenar cada ciclo
+
+1. Confirme o ciclo e a modalidade. Se o ciclo não estiver definido, apresente a sequência abaixo e aguarde a escolha. Em revisão, limite-se à análise. Em implementação, faça apenas as alterações autorizadas.
+2. Abra um subagente com **contexto novo** para cada ciclo autorizado, sem herdar a conversa do anterior. Use o agente de manutenção e testes no ciclo 1, o de dados e painel no 2 e o de documentação e operação no 3. Informe a modalidade, o objetivo, o commit de partida, o estado local, as restrições e o registro da etapa anterior. Peça que leia este guia na versão em análise e siga as entregas e os aceites do ciclo.
+3. Antes de editar, registre a linha de base. Preserve o trabalho local, aproveite os testes existentes e trate cada correção em um commit separado. Revise o diff e os resultados de cada etapa antes da próxima.
+4. Peça ao agente evidências por critério, arquivos alterados, testes executados ou pulados e pendências. A coordenação confere os resultados e entrega um resumo único com riscos, validações humanas ou externas e próxima ação. Deixe em aberto todo aceite sem evidência. Se houver vários ciclos autorizados, conclua a revisão de um antes de iniciar o seguinte.
+5. Respeite o alcance da autorização. Enviar a branch e abrir um PR em rascunho não autoriza integrar, publicar, alterar proteções, excluir branches nem enviar documentos a provedores.
 
 ## O que preservar
 
@@ -20,6 +28,51 @@ O LEME precisa publicar dados que pesquisadores possam conferir e que outro mant
 | Fixar LF para `public/widget-elementor.html` | Em checkout limpo no Windows com `autocrlf=true` e no Linux, as duas verificações do bundle passam sem regeneração e detectam alteração real. |
 | Conferir as proteções remotas e restringir o [Pages](../.github/workflows/pages.yml) à `main` | Verificar que uma branch de trabalho não publica, inclusive por disparo manual, e que falhas nos testes exigidos bloqueiam a integração. Preservar as verificações já feitas pelo Pages. |
 | Revisar os testes de contagem existentes | Com duas defesas e um produto, limpar os filtros deve restaurar duas defesas e três produções. Cobrir também acervo vazio, defesas sem produto e filtro sem resultados. |
+
+#### Procedimento de verificação do ciclo 1
+
+**1. Ambiente e linha de base.** Registre branch, SHA, alterações locais e versões de Python e uv. Compare com a matriz da CI. Use um ambiente isolado por versão. Para a suíte completa, execute na raiz do repositório em Bash:
+
+```bash
+git status --short --branch
+git rev-parse HEAD
+uv --version
+uv sync --frozen --no-install-project --group dev
+uv run --no-sync python --version
+uv run --no-sync playwright install chromium
+uvx ruff check --select F,E9,E402,B src/ collectors/ scripts/ tests/
+PYTHONPATH=src uv run --no-sync python -m compileall -q src collectors scripts tests
+LEMEEPT_REQUIRE_SMOKE=1 PYTHONPATH=src uv run --no-sync python -m unittest discover -s tests -v
+```
+
+Em PowerShell, use uma sessão dedicada. Substitua os prefixos de ambiente das duas últimas linhas por:
+
+```powershell
+$env:PYTHONPATH = 'src'
+$env:LEMEEPT_REQUIRE_SMOKE = '1'
+uv run --no-sync python -m compileall -q src collectors scripts tests
+uv run --no-sync python -m unittest discover -s tests -v
+```
+
+Anote resultados, erros, testes pulados e códigos de saída antes e depois da correção. Na CI, o job sem dependências de desenvolvimento pode pular Playwright. Confirme o job obrigatório de navegador separadamente. Verifique também o contrato v4, o conteúdo do wheel e a CLI isolada conforme a CI.
+
+**2. Coleta e isolamento.** Em [test_lemeept.py](../tests/test_lemeept.py), simule certificado inválido na API do IFC, no PDF e no eduCAPES. Confira erro observável, ausência de tentativa insegura e de gravação, manifesto preservado e reutilização do cache após sucesso. Para repetir apenas esses casos, use `uv run --no-sync python -m unittest tests.test_lemeept -k certificado -v` com `PYTHONPATH=src`.
+
+Se o erro ocorrer ao construir um cliente de LLM com o ambiente vazio, confira o traceback. No Windows, retirar `SystemRoot` pode impedir a criação do contexto SSL. Simule o construtor do SDK no módulo que o usa, antes de instanciar o cliente. Rode novamente em processo novo, sem pré-inicializar SSL, desativar certificados ou chamar provedores.
+
+**3. Widget.** Em checkouts limpos do mesmo commit no Windows com `core.autocrlf=true` e em Linux, confira os cinco caminhos do [.gitattributes](../.gitattributes) e execute sem regenerar:
+
+```bash
+git ls-files --eol frontend public/*.html src/lemeept_extractor/templates/frontend/loader-elementor.template.html
+uv run --no-sync python scripts/build_frontend.py --check --emit-loader
+uv run --no-sync python scripts/build_frontend.py --from-template --check --emit-loader
+```
+
+Os caminhos com `eol=lf` devem mostrar `i/lf` e `w/lf`. Em uma cópia descartável, acrescente um comentário HTML ao widget e repita os dois comandos. Ambos devem detectar a divergência. Registre sistema, configuração e resultados separadamente. Desligar `autocrlf` no Windows não comprova o comportamento em Linux.
+
+**4. Publicação e integração.** Confira os gatilhos, as condições de branch em `verify` e `deploy`, a dependência entre eles e as verificações do Pages. Consulte em modo de leitura as branches permitidas no ambiente `github-pages`, as regras da `main` e os checks exigidos. Diferencie restrições de publicação de bloqueios de integração. Um retorno 401 ou 403 deixa a consulta pendente. Não dispare um deploy para testar. Quando autorizado, envie somente a branch de trabalho, abra PR em rascunho para `main` e acompanhe os jobs Linux do SHA enviado. Registre links e resultados no PR.
+
+**5. Contagens.** Nos [testes do navegador](../tests/test_frontend_smoke.py), use dados simulados e leia o contador de resultados no escopo Todas. Com duas defesas e um produto, confira 2 defesas e 3 produções, depois 1 e 2 no recorte com produto, 0 e 0 em busca sem resultado e 2 e 3 ao limpar. Verifique os cartões e a disponibilidade da exportação. Confira também o acervo vazio, duas defesas sem produto e a incorporação local pelo loader. A validação no WordPress real exige acesso ao portal.
 
 ### 2. Confiabilidade científica e uso do painel
 
