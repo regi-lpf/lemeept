@@ -87,6 +87,8 @@ def extrair_defesas_do_html(
                         handle_educapes=atual.get("handle_prod"),
                     )
                 )
+            else:
+                print(f"[AVISO] Defesa sem ano identificável: {atual['autor_raw']}. Revisar a fonte.")
         atual = {}
 
     # Percorre cabeçalhos (para ano) e todos os <li> sequencialmente (independe de <ul> quebrada)
@@ -160,13 +162,17 @@ def executar_etapa1(
     print(f"2. Encontradas {len(fontes)} defesas estruturadas na página.")
 
     mapa_ids, max_id = carregar_mapeamento_ids_existentes(caminho_referencia_ids)
+    # Uma URL conhecida tem prioridade sobre a coincidência de nomes no lote.
+    reservados = {mapa_ids.get(f.url_dissertacao.strip()) for f in fontes}
     ids_usados: set[str] = set()
     registros_v4: List[PreExtracaoItemV4] = []
 
     # Processa em ordem reversa (mais antigas para mais recentes) para manter numeração cronológica
     for fonte in reversed(fontes):
         chave_autor = normalizar_chave_busca(fonte.autor_bruto)
-        cod_existente = mapa_ids.get(fonte.url_dissertacao.strip()) or mapa_ids.get(chave_autor)
+        cod_existente = mapa_ids.get(fonte.url_dissertacao.strip())
+        if not cod_existente and mapa_ids.get(chave_autor) not in reservados:
+            cod_existente = mapa_ids.get(chave_autor)
 
         if cod_existente and cod_existente not in ids_usados:
             cod_defesa = cod_existente

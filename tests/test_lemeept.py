@@ -170,6 +170,30 @@ class TestStep1Collect(unittest.TestCase):
             self.assertEqual(corrigida["Ana Silva"].id, ana.id)
             self.assertEqual(corrigida["Ana Silva"].arquivos.status_download, "OK")
 
+    def test_ifc_reserva_id_da_url_entre_homonimos(self):
+        from collectors import ifc_blumenau as ifc
+
+        url = "https://exemplo.invalid/a.pdf"
+        autor = "<li>Discente: Ana Silva</li>"
+        completa = autor + f'<li>Dissertação: <a href="{url}">A</a></li>'
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(ifc.requests, "get") as get,
+            patch.object(ifc, "baixar_pdf_com_validacao", return_value=("abc", "OK")),
+        ):
+            ref = Path(tmp) / "base.json"
+            ref.write_text(json.dumps({"defesas": [
+                {"id": "EPT-0007", "autor": "Ana Silva", "dissertacao": {"link": url}}
+            ]}), encoding="utf-8")
+            saida = Path(tmp) / "manifesto.json"
+            for ordem in (autor + completa, completa + autor):
+                html = f"<h3>DEFESAS 2024</h3><ul>{ordem}</ul>"
+                get.return_value.json.return_value = [{"content": {"rendered": html}}]
+                ifc.executar_etapa1(saida, Path(tmp), ref)
+                itens = ifc.Stage1ManifestV4.model_validate_json(saida.read_bytes()).registros
+                ids = {r.fonte_profept.url_dissertacao: r.id for r in itens}
+                self.assertEqual(ids, {url: "EPT-0007", "": "EPT-0008"})
+
     def test_parser_html_ul_quebrada_e_fallback_ano_url(self):
         html = """
         <div>
