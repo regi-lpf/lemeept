@@ -67,9 +67,9 @@ def extrair_defesas_do_html(
 
     def flush_atual():
         nonlocal atual
-        if atual.get("autor_raw") and atual.get("url_dis"):
+        if atual.get("autor_raw"):
             ano_final = ano_atual
-            if not ano_final and atual["url_dis"]:
+            if not ano_final and atual.get("url_dis"):
                 m_url = re.search(r"/uploads/(?:sites/\d+/)?(20\d{2})/", atual["url_dis"])
                 if m_url:
                     ano_final = int(m_url.group(1))
@@ -82,7 +82,7 @@ def extrair_defesas_do_html(
                         ano=ano_final,
                         instituicao=instituicao,
                         campus=campus,
-                        url_dissertacao=atual["url_dis"],
+                        url_dissertacao=atual.get("url_dis", ""),
                         titulo_produto_bruto=atual.get("titulo_prod"),
                         handle_educapes=atual.get("handle_prod"),
                     )
@@ -184,12 +184,17 @@ def executar_etapa1(
         nome_arquivo = f"{cod_defesa}.pdf"
         caminho_pdf = diretorio_pdfs / nome_arquivo
 
-        sha256, status = baixar_pdf_com_validacao(
-            fonte.url_dissertacao,
-            caminho_pdf,
-            headers=HEADERS,
-            ssl_verify=SSL_VERIFY,
-        )
+        if fonte.url_dissertacao:
+            sha256, status = baixar_pdf_com_validacao(
+                fonte.url_dissertacao,
+                caminho_pdf,
+                headers=HEADERS,
+                ssl_verify=SSL_VERIFY,
+            )
+        else:
+            # Mesma convenção da ingestão CSV para fonte de PDF vazia no manifesto v4.
+            sha256, status = "", "CORROMPIDO"
+            print(f"  [AVISO] {cod_defesa}: dissertação sem URL no IFC. Revisar a fonte.")
 
         registro = PreExtracaoItemV4(
             id=cod_defesa,

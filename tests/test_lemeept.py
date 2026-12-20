@@ -131,6 +131,45 @@ class TestStep1Collect(unittest.TestCase):
             "Ana Paula de Lima",
         )
 
+    def test_ifc_preserva_lacunas_e_id_ate_completar_fonte(self):
+        from collectors import ifc_blumenau as ifc
+
+        html = """
+        <h3>DEFESAS 2024</h3>
+        <ul><li>Discente: Ana Silva</li><li>Dissertação: Sem link</li>
+        <li>Produto: <a href="https://exemplo.invalid/guia">Guia</a></li></ul>
+        <ul><li>Discente: Beto Lima</li>
+        <li>Dissertação: <a href="https://exemplo.invalid/b.pdf">Trabalho B</a></li></ul>
+        """
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(ifc.requests, "get") as get,
+            patch.object(ifc, "baixar_pdf_com_validacao", return_value=("abc", "OK")) as baixar,
+        ):
+            arquivo = Path(tmp) / "manifesto.json"
+
+            def coletar(conteudo):
+                get.return_value.json.return_value = [{"content": {"rendered": conteudo}}]
+                ifc.executar_etapa1(arquivo, Path(tmp), arquivo)
+                manifesto = ifc.Stage1ManifestV4.model_validate_json(arquivo.read_bytes())
+                return {r.fonte_profept.autor_bruto: r for r in manifesto.registros}
+
+            primeira = coletar(html)
+            self.assertEqual(len(primeira), 2)
+            baixar.assert_called_once()
+            self.assertEqual(baixar.call_args.args[0], "https://exemplo.invalid/b.pdf")
+            ana = primeira["Ana Silva"]
+            self.assertEqual(ana.fonte_profept.url_dissertacao, "")
+            self.assertEqual(ana.fonte_profept.titulo_produto_bruto, "Guia")
+            self.assertEqual(ana.arquivos.status_download, "CORROMPIDO")
+            self.assertFalse(Path(ana.arquivos.pdf_dissertacao_path).exists())
+            beto = primeira["Beto Lima"].fonte_profept
+            self.assertIsNone(beto.handle_educapes)
+            self.assertFalse(beto.sem_produto)
+            corrigida = coletar(html.replace("Sem link", '<a href="https://exemplo.invalid/a.pdf">A</a>'))
+            self.assertEqual(corrigida["Ana Silva"].id, ana.id)
+            self.assertEqual(corrigida["Ana Silva"].arquivos.status_download, "OK")
+
     def test_parser_html_ul_quebrada_e_fallback_ano_url(self):
         html = """
         <div>
