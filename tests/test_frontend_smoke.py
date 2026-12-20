@@ -415,7 +415,11 @@ class TestFrontendSmoke(unittest.TestCase):
                     page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
                     abrir = page.locator(".leme-card-detail-btn").first
                     abrir.wait_for()
+                    metodo = page.locator(".leme-metodo summary")
+                    metodo.press("Enter")
+                    self.assertTrue(page.locator(".leme-metodo p").first.is_visible())
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), largura)
+                    metodo.press("Enter")
                     if largura == 390:
                         self.assertEqual(page.locator("#leme-filtro-ano").evaluate("e => getComputedStyle(e).fontSize"), "16px")
                     abrir.press("Enter")
@@ -562,6 +566,10 @@ class TestFrontendSmoke(unittest.TestCase):
             page.goto(f"{self.base_url}{ELEMENTOR_HOST_PATH}", wait_until="domcontentloaded")
             page.wait_for_selector("#leme-painel-ept")
             self.assertEqual(page.locator("#leme-painel-loader").count(), 0)
+            metodo = page.locator(".leme-metodo summary")
+            metodo.press("Enter")
+            self.assertIn("eduCAPES", page.locator(".leme-metodo").inner_text())
+            metodo.press("Enter")
             page.wait_for_function(
                 f"document.getElementById('leme-stat-total')?.textContent === {json.dumps(esperado_defesas)}"
             )

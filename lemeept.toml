@@ -10,7 +10,7 @@ overlay_json = "config/ifc_blumenau_catalogos.json"
 [frontend]
 titulo = "Bússola LEME – Navegador da Produção ProfEPT"
 titulo_pagina = "Painel Bibliométrico LEME / ProfEPT"
-subtitulo = "Trace sua rota por dissertações e produtos educacionais. Ajuste as coordenadas por tema, autor, orientador, ano, linha, macroprojeto e referências."
+subtitulo = "Acervo do ProfEPT no Instituto Federal Catarinense, campus Blumenau. Cada defesa reúne uma dissertação e um produto educacional."
 eyebrow = "PAINEL PROFEPT"
 titulo_graficos = "1ª Carta Náutica: ProfEPT/IFC"
 json_url = "https://regi-lpf.github.io/lemeept/public/painel-ept-v4.json"

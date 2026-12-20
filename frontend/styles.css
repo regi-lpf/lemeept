@@ -137,6 +137,28 @@
     max-width: 100%;
 }
 
+#leme-painel-ept .leme-metodo {
+    margin-bottom: 18px;
+    padding: 0 18px;
+    border: 1px solid var(--leme-border);
+    border-radius: 16px;
+    background: #fff;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+#leme-painel-ept .leme-metodo summary {
+    padding: 12px 0;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--leme-primary);
+}
+
+#leme-painel-ept .leme-metodo p {
+    margin: 0 0 16px;
+    max-width: 80ch;
+}
+
 #leme-painel-ept .leme-update {
     background: rgba(255, 255, 255, .18);
     border: 1px solid rgba(255, 255, 255, .30);

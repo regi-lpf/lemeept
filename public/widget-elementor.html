@@ -126,6 +126,25 @@ font-size: 15px;
 line-height: 1.6;
 max-width: 100%;
 }
+#leme-painel-ept .leme-metodo {
+margin-bottom: 18px;
+padding: 0 18px;
+border: 1px solid var(--leme-border);
+border-radius: 16px;
+background: #fff;
+font-size: 15px;
+line-height: 1.6;
+}
+#leme-painel-ept .leme-metodo summary {
+padding: 12px 0;
+cursor: pointer;
+font-weight: 700;
+color: var(--leme-primary);
+}
+#leme-painel-ept .leme-metodo p {
+margin: 0 0 16px;
+max-width: 80ch;
+}
 #leme-painel-ept .leme-update {
 background: rgba(255, 255, 255, .18);
 border: 1px solid rgba(255, 255, 255, .30);
@@ -1896,13 +1915,27 @@ animation: none !important;
 <div>
 <div class="leme-eyebrow" aria-hidden="true">PAINEL PROFEPT</div>
 <h2>Bússola LEME – Navegador da Produção ProfEPT</h2>
-<p class="leme-subtitle">Trace sua rota por dissertações e produtos educacionais. Ajuste as coordenadas por tema, autor, orientador, ano, linha, macroprojeto e referências.</p>
+<p class="leme-subtitle">Acervo do ProfEPT no Instituto Federal Catarinense, campus Blumenau. Cada defesa reúne uma dissertação e um produto educacional.</p>
 </div>
 <div class="leme-update">
 <div>Período analisado: <strong id="leme-periodo">Carregando...</strong></div>
 <div id="leme-gerado-em" class="leme-update-meta"></div>
 </div>
 </div>
+<details class="leme-metodo">
+<summary>Sobre os dados e a metodologia</summary>
+<p><strong>Fontes e cobertura.</strong> O período corresponde aos anos de defesa do acervo.
+A atualização indica quando o painel de dados foi gerado. Nos detalhes de cada trabalho,
+consulte os links disponíveis para a dissertação e o produto educacional no eduCAPES.</p>
+<p><strong>Como ler os totais.</strong> Cada linha do CSV representa uma defesa.
+Em Todas, contamos a dissertação e somamos o produto quando há vínculo.
+Um link repetido pode aparecer em mais de uma defesa. Uma lacuna nos dados
+não comprova que o trabalho esteja ausente na origem.</p>
+<p><strong>Classificação.</strong> O lemeept-extractor combina extração por regras,
+análise assistida por modelos de linguagem e revisão humana. Ao interpretar a base
+epistemológica, confira os trechos e as páginas indicados. O selo de curadoria
+registra a revisão humana. A confiança do modelo e a revisão são informações distintas.</p>
+</details>
 <section id="leme-graficos" class="leme-panel" aria-label="Visualizações bibliométricas">
 <div class="leme-panel-head">
 <div>
