@@ -153,6 +153,7 @@
                 </div>
             </div>
         </section>
+        <h3 class="leme-total-heading">Acervo completo · totais sem filtros</h3>
         <div class="leme-stats" aria-label="Indicadores gerais do painel">
             <div class="leme-stat"><strong id="leme-stat-total">—</strong><span>defesas analisadas</span></div>
             <div class="leme-stat"><strong id="leme-stat-producoes">—</strong><span>produções bibliográficas e
@@ -211,13 +212,14 @@
                         <option value="autor_asc">Autor(a) (A–Z)</option>
                     </select>
                 </div>
-                <button id="leme-exportar-csv" class="leme-export-btn" type="button">Baixar resultados (.CSV)</button>
+                <button id="leme-exportar-csv" aria-describedby="leme-csv-nota" class="leme-export-btn" type="button">Baixar resultados (.CSV)</button>
                 <div class="leme-view" role="group" aria-label="Alternar visualização">
                     <button id="leme-view-cards" class="is-active" type="button" aria-pressed="true">Cartões</button>
                     <button id="leme-view-table" type="button" aria-pressed="false">Tabela</button>
                 </div>
             </div>
         </div>
+        <p id="leme-csv-nota" class="leme-csv-nota">O CSV inclui todas as páginas do recorte, com uma linha por defesa.</p>
         <div id="leme-resultados" class="leme-results"></div>
         <nav id="leme-paginacao" class="leme-pagination" aria-label="Paginação de resultados"></nav>
         <div id="leme-modal-backdrop" class="leme-modal-backdrop" aria-hidden="true">

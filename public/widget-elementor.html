@@ -204,6 +204,18 @@ cursor: not-allowed;
 transform: none;
 box-shadow: none;
 }
+#leme-painel-ept .leme-total-heading {
+margin: 0 0 10px;
+font-size: 16px;
+line-height: 1.4;
+color: var(--leme-text);
+}
+#leme-painel-ept .leme-csv-nota {
+margin: 0 0 16px;
+color: var(--leme-muted);
+font-size: 14px;
+line-height: 1.5;
+}
 #leme-painel-ept .leme-stats {
 display: grid;
 grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2005,6 +2017,7 @@ formatos específicos.</p>
 </div>
 </div>
 </section>
+<h3 class="leme-total-heading">Acervo completo · totais sem filtros</h3>
 <div class="leme-stats" aria-label="Indicadores gerais do painel">
 <div class="leme-stat"><strong id="leme-stat-total">—</strong><span>defesas analisadas</span></div>
 <div class="leme-stat"><strong id="leme-stat-producoes">—</strong><span>produções bibliográficas e
@@ -2063,13 +2076,14 @@ id="leme-filtro-base" data-campo="base_epistemologica" data-default="Todas"></se
 <option value="autor_asc">Autor(a) (A–Z)</option>
 </select>
 </div>
-<button id="leme-exportar-csv" class="leme-export-btn" type="button">Baixar resultados (.CSV)</button>
+<button id="leme-exportar-csv" aria-describedby="leme-csv-nota" class="leme-export-btn" type="button">Baixar resultados (.CSV)</button>
 <div class="leme-view" role="group" aria-label="Alternar visualização">
 <button id="leme-view-cards" class="is-active" type="button" aria-pressed="true">Cartões</button>
 <button id="leme-view-table" type="button" aria-pressed="false">Tabela</button>
 </div>
 </div>
 </div>
+<p id="leme-csv-nota" class="leme-csv-nota">O CSV inclui todas as páginas do recorte, com uma linha por defesa.</p>
 <div id="leme-resultados" class="leme-results"></div>
 <nav id="leme-paginacao" class="leme-pagination" aria-label="Paginação de resultados"></nav>
 <div id="leme-modal-backdrop" class="leme-modal-backdrop" aria-hidden="true">
@@ -3460,7 +3474,12 @@ chartCards.forEach(card => {
 const permitidos = (card.dataset.chartScope || "").split(/\s+/);
 card.classList.toggle("is-hidden", !permitidos.includes(escopo));
 });
-const dica = " Clique em um ou mais itens nos gráficos para combinar filtros.";
+const dica = " Selecione itens para combinar filtros. Cada gráfico de filtro mantém as opções da própria categoria e aplica os demais filtros.";
+const notaCsv = raiz.querySelector("#leme-csv-nota");
+if (notaCsv) {
+notaCsv.textContent = "O CSV inclui todas as páginas do recorte, com uma linha por defesa." +
+(escopo === "todas" ? " A dissertação e o produto vinculado ficam na mesma linha." : "");
+}
 if (escopo === "dissertacoes") {
 chartAnoTitle.textContent = "Dissertações defendidas por ano";
 graficosDesc.textContent = (acervoTemProdutos
@@ -3675,7 +3694,7 @@ const rotuloUnidade = escopo === "dissertacoes"
 : escopo === "produtos"
 ? "produto(s) educacional(is)"
 : "produção(ões) (" + lista.length + " defesas)";
-graficosNota.textContent = totalItensEscopo.toLocaleString("pt-BR") + " " + rotuloUnidade;
+graficosNota.textContent = "Recorte atual: " + totalItensEscopo.toLocaleString("pt-BR") + " " + rotuloUnidade;
 }
 function renderBadgesCard(item) {
 const badges = [];

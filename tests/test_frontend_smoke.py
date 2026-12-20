@@ -1,3 +1,4 @@
+import csv
 import functools
 import http.server
 import json
@@ -398,6 +399,45 @@ class TestFrontendSmoke(unittest.TestCase):
             page.click("#leme-view-table")
             self.assertIn("Sem produto vinculado", page.locator("table.leme-table").inner_text())
 
+            self.assertEqual(page_errors, [])
+            self.assertEqual(console_errors, [])
+        finally:
+            context.close()
+
+    def test_recorte_graficos_e_exportacao_por_defesa(self) -> None:
+        payload = _fixture_mista()
+        # Outras opções de ano e de linha permanecem nos respectivos gráficos.
+        for ano, linha, cod in [(2024, "LP2", "EPT-9004"), (2025, "LP1", "EPT-9005")]:
+            payload["defesas"].append(dict(payload["defesas"][0], id=cod, ano=ano, linha_pesquisa=linha))
+        payload.update(total_defesas=5, total_producoes=9)
+        PainelEptV4Output.model_validate(payload)
+        context, page, page_errors, console_errors = self._abrir_pagina(
+            {"/public/painel-ept-v4.json": (json.dumps(payload), "application/json; charset=utf-8")}
+        )
+        try:
+            page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            page.select_option("#leme-filtro-ano", "2025")
+            page.select_option("#leme-filtro-linha", "LP2")
+            self.assertEqual(page.locator("#leme-stat-total").inner_text(), "5")
+            self.assertEqual(page.locator("#leme-stat-producoes").inner_text(), "9")
+            self.assertEqual(page.locator("#leme-contador strong").all_text_contents(), ["2", "3"])
+            self.assertEqual(page.locator("#leme-chart-ano [data-filter-valor='2025'] .leme-year-value").inner_text(), "3")
+            self.assertEqual(page.locator("#leme-chart-ano [data-filter-valor='2024'] .leme-year-value").inner_text(), "2")
+            self.assertIn("LP1", page.locator("#leme-chart-linha").inner_text())
+            self.assertIn("mesma linha", page.locator("#leme-csv-nota").inner_text())
+            for escopo, ids in (
+                ("todas", ["EPT-9002", "EPT-9003"]),
+                ("produtos", ["EPT-9002"]),
+                ("dissertacoes", ["EPT-9002", "EPT-9003"]),
+            ):
+                with self.subTest(escopo=escopo):
+                    page.click(f"button[data-escopo='{escopo}']")
+                    with page.expect_download() as download:
+                        page.locator("#leme-exportar-csv").press("Enter")
+                    with download.value.path().open(encoding="utf-8-sig", newline="") as arquivo:
+                        linhas = list(csv.DictReader(arquivo, delimiter=";"))
+                    self.assertCountEqual([linha["ID"] for linha in linhas], ids)
+                    self.assertTrue(all(linha["Ano"] == "2025" for linha in linhas))
             self.assertEqual(page_errors, [])
             self.assertEqual(console_errors, [])
         finally:

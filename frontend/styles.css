@@ -222,6 +222,20 @@
     box-shadow: none;
 }
 
+#leme-painel-ept .leme-total-heading {
+    margin: 0 0 10px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--leme-text);
+}
+
+#leme-painel-ept .leme-csv-nota {
+    margin: 0 0 16px;
+    color: var(--leme-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
 #leme-painel-ept .leme-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
