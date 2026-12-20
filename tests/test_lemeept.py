@@ -619,7 +619,7 @@ class TestLLMProvider(unittest.TestCase):
             os.environ,
             {"LLM_PROVIDER": "ollama", "LLM_NUM_CTX": "8192", "LLM_THINK": "false"},
             clear=True,
-        ):
+        ), patch("lemeept_extractor.llm_provider.OpenAI", spec=True):
             client = LLMClient()
             resp = SimpleNamespace(request=SimpleNamespace(), status_code=429, headers={})
             err = RateLimitError("rate limited", response=resp, body=None)
@@ -1889,7 +1889,7 @@ class TestAuditWave1LLMAndStep3(unittest.TestCase):
             os.environ,
             {"LLM_PROVIDER": "openrouter", "OPENROUTER_API_KEY": "k", "LLM_DELAY": "0"},
             clear=True,
-        ):
+        ), patch("lemeept_extractor.llm_provider.OpenAI", spec=True):
             client = LLMClient()
             resp_ok = SimpleNamespace(
                 choices=[SimpleNamespace(message=SimpleNamespace(content='{"macroprojeto":"MP1"}'))]
@@ -1916,7 +1916,7 @@ class TestAuditWave1LLMAndStep3(unittest.TestCase):
             os.environ,
             {"LLM_PROVIDER": "llama", "LLM_NUM_CTX": "4096", "LLM_THINK": "false", "LLM_DELAY": "0"},
             clear=True,
-        ):
+        ), patch("lemeept_extractor.llm_provider.OpenAI", spec=True):
             client_llama = LLMClient()
             client_llama.openai_client.chat.completions.create = MagicMock(
                 return_value=SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=None))])
@@ -2356,9 +2356,11 @@ class TestAuditWave3PipelineAndConfig(unittest.TestCase):
             stage2_dir.mkdir()
             skill = tmp / "SKILL.md"
             skill.write_text("Instruções", encoding="utf-8")
-            with patch.dict(os.environ, {"LLM_PROVIDER": "ollama"}, clear=True), self.assertLogs(
-                "lemeept_extractor.stages.llm", level="WARNING"
-            ) as logs:
+            with (
+                patch.dict(os.environ, {"LLM_PROVIDER": "ollama"}, clear=True),
+                patch("lemeept_extractor.llm_provider.OpenAI", spec=True),
+                self.assertLogs("lemeept_extractor.stages.llm", level="WARNING") as logs,
+            ):
                 executar_etapa3(
                     sobrescrever=False,
                     forcar_curados=True,
