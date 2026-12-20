@@ -403,6 +403,57 @@ class TestFrontendSmoke(unittest.TestCase):
         finally:
             context.close()
 
+    def test_limpar_restaura_duas_defesas_e_tres_producoes(self) -> None:
+        payload = _fixture_mista()
+        com_produto = next(d for d in payload["defesas"] if d["produto"] and d["ano"] == 2024)
+        sem_produto = next(d for d in payload["defesas"] if not d["produto"])
+        payload.update(defesas=[com_produto, sem_produto], total_defesas=2, total_producoes=3)
+        PainelEptV4Output.model_validate(payload)
+        context, page, page_errors, console_errors = self._abrir_pagina(
+            {"/public/painel-ept-v4.json": (json.dumps(payload), "application/json; charset=utf-8")}
+        )
+        try:
+            page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            contador = page.locator("#leme-contador strong")
+            cards = page.locator("#leme-resultados .leme-card")
+            cards.first.wait_for()
+            self.assertEqual(contador.all_text_contents(), ["2", "3"])
+            page.select_option("#leme-filtro-ano", "2024")
+            self.assertEqual(contador.all_text_contents(), ["1", "2"])
+            page.fill("#leme-busca", "zzzinexistentezzz")
+            page.wait_for_function("document.querySelector('#leme-contador strong')?.textContent === '0'")
+            self.assertEqual(contador.all_text_contents(), ["0", "0"])
+            self.assertEqual(cards.count(), 0)
+            self.assertTrue(page.locator("#leme-exportar-csv").is_disabled())
+            page.click("#leme-limpar")
+            self.assertTrue(page.locator("#leme-exportar-csv").is_enabled())
+            self.assertEqual(contador.all_text_contents(), ["2", "3"])
+            self.assertEqual(cards.count(), 2)
+            self.assertEqual(page_errors, [])
+            self.assertEqual(console_errors, [])
+        finally:
+            context.close()
+
+    def test_index_acervo_vazio(self) -> None:
+        payload = _fixture_mista()
+        payload.update(defesas=[], total_defesas=0, total_producoes=0)
+        PainelEptV4Output.model_validate(payload)
+        context, page, page_errors, console_errors = self._abrir_pagina(
+            {"/public/painel-ept-v4.json": (json.dumps(payload), "application/json; charset=utf-8")}
+        )
+        try:
+            page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            page.locator("#leme-contador strong").first.wait_for()
+            self.assertEqual(page.locator("#leme-contador strong").inner_text(), "0")
+            self.assertEqual(page.locator("#leme-stat-total").inner_text(), "0")
+            self.assertEqual(page.locator("#leme-stat-producoes").inner_text(), "0")
+            self.assertEqual(page.locator("#leme-resultados .leme-card").count(), 0)
+            self.assertTrue(page.locator("#leme-exportar-csv").is_disabled())
+            self.assertEqual(page_errors, [])
+            self.assertEqual(console_errors, [])
+        finally:
+            context.close()
+
     def test_index_somente_dissertacoes_oculta_controles_produto(self) -> None:
         diss_json = json.dumps(_fixture_somente_dissertacoes(), ensure_ascii=False)
         context, page, page_errors, console_errors = self._abrir_pagina(

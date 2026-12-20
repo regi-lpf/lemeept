@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Union
 
 import requests
-import urllib3
 from bs4 import BeautifulSoup
 
 SRC_DIR = Path(__file__).resolve().parent.parent / "src"
@@ -33,8 +32,7 @@ from lemeept_extractor.normalizers import (  # noqa: E402
     normalizar_chave_busca,
 )
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-SSL_VERIFY = False
+SSL_VERIFY = True
 
 __all__ = [
     "DEFAULT_REF_IDS",

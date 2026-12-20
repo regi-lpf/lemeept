@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import requests
-import urllib3
 from bs4 import BeautifulSoup
 
 from lemeept_extractor.extractors.classifiers import (
@@ -14,8 +13,6 @@ from lemeept_extractor.extractors.classifiers import (
 )
 from lemeept_extractor.io_utils import escrever_texto_atomico, obter_sessao_http
 from lemeept_extractor.models import EvidenciasEduCAPES
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 def _adicionar_unico(lista: List[str], valor: str) -> None:
@@ -221,7 +218,7 @@ def coletar_evidencias_educapes(
             resp = obter_sessao_http().get(
                 full_url,
                 timeout=20,
-                verify=False,
+                verify=True,
                 headers={"User-Agent": "Mozilla/5.0 (LEME-EPT Bibliometric Pipeline)"},
             )
             if resp.status_code == 200:

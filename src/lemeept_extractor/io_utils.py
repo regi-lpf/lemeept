@@ -9,14 +9,11 @@ from pathlib import Path
 from typing import Dict, Literal, Optional, Sequence, Set, Tuple, Union
 
 import requests
-import urllib3
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from lemeept_extractor import __version__
 from lemeept_extractor.normalizers import normalizar_chave_busca
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 DEFAULT_HEADERS: Dict[str, str] = {
     "User-Agent": f"lemeept-extractor/{__version__} (Pesquisa Bibliometrica Academica)"
@@ -102,7 +99,7 @@ def baixar_pdf_com_validacao(
     destino: Path,
     *,
     headers: Optional[Dict[str, str]] = None,
-    ssl_verify: bool = False,
+    ssl_verify: bool = True,
 ) -> Tuple[str, Literal["OK", "ERRO_HTTP", "CORROMPIDO"]]:
     """
     Baixa o PDF se não existir localmente. Valida a assinatura mágica '%PDF-'.
