@@ -483,6 +483,68 @@ class TestStep2Deterministic(unittest.TestCase):
         )
         self.assertEqual((fmt7, src7), ("E-book / Livro Digital", "educapes_dc_type"))
 
+    def test_ifc_certificado_invalido_preserva_manifesto(self):
+        from requests.exceptions import SSLError
+        from collectors.ifc_blumenau import executar_etapa1
+
+        with tempfile.TemporaryDirectory() as tmp, patch("collectors.ifc_blumenau.requests.get") as get:
+            manifesto = Path(tmp) / "manifesto.json"
+            manifesto.write_bytes(b"{}")
+            get.side_effect = SSLError("certificado invalido")
+            with self.assertRaisesRegex(SSLError, "certificado invalido"):
+                executar_etapa1(manifesto, Path(tmp))
+            get.assert_called_once()
+            self.assertTrue(get.call_args.kwargs["verify"])
+            self.assertEqual(manifesto.read_bytes(), b"{}")
+
+    def test_pdf_certificado_invalido_e_reuso_cache(self):
+        from requests.exceptions import SSLError
+        from lemeept_extractor.io_utils import baixar_pdf_com_validacao
+
+        with tempfile.TemporaryDirectory() as tmp, patch("lemeept_extractor.io_utils.obter_sessao_http") as sessao:
+            destino = Path(tmp) / "teste.pdf"
+            url = "https://exemplo.invalid/teste.pdf"
+            get = sessao.return_value.get
+            get.side_effect = SSLError("certificado invalido")
+            with patch("builtins.print") as aviso:
+                self.assertEqual(baixar_pdf_com_validacao(url, destino), ("", "ERRO_HTTP"))
+            self.assertIn("certificado invalido", str(aviso.call_args))
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+            get.side_effect = None
+            resposta = get.return_value.__enter__.return_value
+            resposta.status_code = 200
+            pdf = b"%PDF-" + b"x" * 1024
+            resposta.iter_content.return_value = [pdf]
+            resultado = baixar_pdf_com_validacao(url, destino)
+            self.assertEqual(resultado[1], "OK")
+            self.assertEqual(baixar_pdf_com_validacao(url, destino), resultado)
+            self.assertEqual(destino.read_bytes(), pdf)
+            self.assertEqual(get.call_count, 2)
+            self.assertTrue(all(c.kwargs["verify"] for c in get.call_args_list))
+
+    def test_educapes_certificado_invalido_e_reuso_cache(self):
+        from requests.exceptions import SSLError
+        from lemeept_extractor.extractors import educapes
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(educapes, "obter_sessao_http") as sessao:
+            cache = Path(tmp)
+            args = ("capes/123", None, "", "", cache)
+            get = sessao.return_value.get
+            get.side_effect = SSLError("certificado invalido")
+            with patch("builtins.print") as aviso:
+                coletar_evidencias_educapes(*args)
+            self.assertIn("certificado invalido", str(aviso.call_args))
+            self.assertEqual(list(cache.iterdir()), [])
+            get.side_effect = None
+            get.return_value.status_code = 200
+            get.return_value.text = "<html><title>Teste</title></html>"
+            with patch.object(educapes.time, "sleep"):
+                resultado = coletar_evidencias_educapes(*args)
+            self.assertEqual(coletar_evidencias_educapes(*args), resultado)
+            self.assertEqual(next(cache.glob("*.html")).read_text(encoding="utf-8"), get.return_value.text)
+            self.assertEqual(get.call_count, 2)
+            self.assertTrue(all(c.kwargs["verify"] for c in get.call_args_list))
+
     def test_coletar_evidencias_sem_handle_e_deduplicacao_educapes(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache_dir = Path(tmp)
