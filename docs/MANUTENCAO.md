@@ -25,8 +25,8 @@ Este é o **guia canônico de manutenção** do extractor e da Bússola EPT. O [
 | --- | --- |
 | Reproduzir o ambiente pelo [README](../README.md) e pela [CI](../.github/workflows/ci.yml) | Registrar o que passa, falha ou fica sem execução antes de alterar o código. |
 | Restabelecer a validação de certificados no [IFC](../collectors/ifc_blumenau.py) e no [eduCAPES](../src/lemeept_extractor/extractors/educapes.py) | Simular certificado inválido. A falha deve ser visível, sem nova tentativa insegura, gravação de resposta ou perda de cache válido. Investigar CA institucional apenas se necessário. |
-| Fixar LF para `public/widget-elementor.html` | Em checkout limpo no Windows com `autocrlf=true` e no Linux, as duas verificações do bundle passam sem regeneração e detectam alteração real. |
-| Conferir as proteções remotas e restringir o [Pages](../.github/workflows/pages.yml) à `main` | Verificar que uma branch de trabalho não publica, inclusive por disparo manual, e que falhas nos testes exigidos bloqueiam a integração. Preservar as verificações já feitas pelo Pages. |
+| Fixar LF para `public/widget-elementor.html` | Em checkout limpo no Windows com `autocrlf=true` e no Linux, as duas verificações do bundle devem passar sem regeneração. A detecção de alteração real pode ser ensaiada localmente em uma cópia descartável. |
+| Restringir o [Pages](../.github/workflows/pages.yml) à `main` | Confirmar que apenas a `main` pode publicar, inclusive por disparo manual. Preservar as verificações já feitas pelo Pages. |
 | Revisar os testes de contagem existentes | Com duas defesas e um produto, limpar os filtros deve restaurar duas defesas e três produções. Cobrir também acervo vazio, defesas sem produto e filtro sem resultados. |
 
 #### Procedimento de verificação do ciclo 1
@@ -68,11 +68,11 @@ uv run --no-sync python scripts/build_frontend.py --check --emit-loader
 uv run --no-sync python scripts/build_frontend.py --from-template --check --emit-loader
 ```
 
-Os caminhos com `eol=lf` devem mostrar `i/lf` e `w/lf`. Em uma cópia descartável, acrescente um comentário HTML ao widget e repita os dois comandos. Ambos devem detectar a divergência. Registre sistema, configuração e resultados separadamente. Desligar `autocrlf` no Windows não comprova o comportamento em Linux.
+Os caminhos com `eol=lf` devem mostrar `i/lf` e `w/lf`. Em uma cópia descartável, acrescente um comentário HTML ao widget e repita os dois comandos. Ambos devem detectar a divergência. Registre o sistema e os resultados. Basta realizar esse teste negativo em um ambiente local.
 
-**4. Publicação e integração.** Confira os gatilhos, as condições de branch em `verify` e `deploy`, a dependência entre eles e as verificações do Pages. Consulte em modo de leitura as branches permitidas no ambiente `github-pages`, as regras da `main` e os checks exigidos. Diferencie restrições de publicação de bloqueios de integração. Um retorno 401 ou 403 deixa a consulta pendente. Não dispare um deploy para testar. Quando autorizado, envie somente a branch de trabalho, abra PR em rascunho para `main` e acompanhe os jobs Linux do SHA enviado. Registre links e resultados no PR.
+**4. Publicação e integração.** Confira os gatilhos, as condições de branch em `verify` e `deploy`, a dependência entre eles e as verificações do Pages. Consulte em modo de leitura as branches permitidas no ambiente `github-pages`. A política de bloqueio de merge por falha da CI fica fora do aceite deste ciclo. Não dispare um deploy para testar. Quando autorizado, envie somente a branch de trabalho, abra PR em rascunho para `main` e acompanhe os jobs Linux do SHA enviado. Registre links e resultados no PR.
 
-**5. Contagens.** Nos [testes do navegador](../tests/test_frontend_smoke.py), use dados simulados e leia o contador de resultados no escopo Todas. Com duas defesas e um produto, confira 2 defesas e 3 produções, depois 1 e 2 no recorte com produto, 0 e 0 em busca sem resultado e 2 e 3 ao limpar. Verifique os cartões e a disponibilidade da exportação. Confira também o acervo vazio, duas defesas sem produto e a incorporação local pelo loader. A validação no WordPress real exige acesso ao portal.
+**5. Contagens.** Nos [testes do navegador](../tests/test_frontend_smoke.py), use dados simulados e leia o contador de resultados no escopo Todas. Com duas defesas e um produto, confira 2 defesas e 3 produções, depois 1 e 2 no recorte com produto, 0 e 0 em busca sem resultado e 2 e 3 ao limpar. Verifique os cartões e a disponibilidade da exportação. Confira também o acervo vazio, duas defesas sem produto e a incorporação local pelo loader. A conferência visual pode ser feita localmente ou manualmente durante o desenvolvimento. Registre as telas e os comportamentos conferidos no PR, sem exigir comparação visual automatizada na CI.
 
 ### 2. Confiabilidade científica e uso do painel
 
@@ -103,4 +103,4 @@ Executar localmente as verificações relacionadas à mudança e deixar a cobert
 | Painel ou template | Editar fontes, regenerar artefatos afetados pelo [guia](../README.md) e verificar o cenário alterado no navegador, incluindo a incorporação quando aplicável. |
 | Distribuição do extractor | Rever versão e changelog, conferir conteúdo do wheel e testar a CLI em ambiente isolado. Atualizar o painel ou o acervo dispensa uma nova release do pacote. |
 
-Após publicar, conferir Pages e WordPress em tela grande e no celular, incluindo totais, filtros e exportação. Em caso de regressão, reverter por PR fontes, dados e gerados ao último conjunto saudável. Restaurar o bloco do Elementor se houve edição manual e repetir a conferência.
+A [Bússola EPT no WordPress](https://lemept.com.br/bussola-ept/) usa o loader do Elementor para carregar o widget hospedado no GitHub Pages. Quando o Pages publica uma atualização do painel ou dos dados, o WordPress a recebe automaticamente. A rotina não exige reeditar o bloco. Após uma publicação autorizada, a equipe pode conferir manualmente a página pública no computador e no celular, incluindo totais, filtros e exportação. Em caso de regressão, reverter por PR fontes, dados e gerados ao último conjunto saudável. Restaurar o bloco do Elementor se houve edição manual e repetir a conferência.
