@@ -1522,7 +1522,12 @@
             card.classList.toggle("is-hidden", !permitidos.includes(escopo));
         });
 
-        const dica = " Clique em um ou mais itens nos gráficos para combinar filtros.";
+        const dica = " Selecione itens para combinar filtros. Cada gráfico de filtro mantém as opções da própria categoria e aplica os demais filtros.";
+        const notaCsv = raiz.querySelector("#leme-csv-nota");
+        if (notaCsv) {
+            notaCsv.textContent = "O CSV inclui todas as páginas do recorte, com uma linha por defesa." +
+                (escopo === "todas" ? " A dissertação e o produto vinculado ficam na mesma linha." : "");
+        }
         if (escopo === "dissertacoes") {
             chartAnoTitle.textContent = "Dissertações defendidas por ano";
             graficosDesc.textContent = (acervoTemProdutos
@@ -1756,7 +1761,7 @@
                 ? "produto(s) educacional(is)"
                 : "produção(ões) (" + lista.length + " defesas)";
 
-        graficosNota.textContent = totalItensEscopo.toLocaleString("pt-BR") + " " + rotuloUnidade;
+        graficosNota.textContent = "Recorte atual: " + totalItensEscopo.toLocaleString("pt-BR") + " " + rotuloUnidade;
     }
 
     function renderBadgesCard(item) {

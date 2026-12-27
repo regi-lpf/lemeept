@@ -1,3 +1,4 @@
+import csv
 import functools
 import http.server
 import json
@@ -403,6 +404,77 @@ class TestFrontendSmoke(unittest.TestCase):
         finally:
             context.close()
 
+    def test_detalhes_teclado_e_tela_estreita(self) -> None:
+        context, page, page_errors, console_errors = self._abrir_pagina(
+            {"/public/painel-ept-v4.json": (json.dumps(_fixture_mista()), "application/json; charset=utf-8")}
+        )
+        try:
+            for largura in (1366, 390):
+                with self.subTest(largura=largura):
+                    page.set_viewport_size({"width": largura, "height": 844})
+                    page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+                    abrir = page.locator(".leme-card-detail-btn").first
+                    abrir.wait_for()
+                    metodo = page.locator(".leme-metodo summary")
+                    metodo.press("Enter")
+                    self.assertTrue(page.locator(".leme-metodo p").first.is_visible())
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), largura)
+                    metodo.press("Enter")
+                    if largura == 390:
+                        self.assertEqual(page.locator("#leme-filtro-ano").evaluate("e => getComputedStyle(e).fontSize"), "16px")
+                    abrir.press("Enter")
+                    self.assertEqual(page.evaluate("document.activeElement.id"), "leme-modal-close")
+                    page.keyboard.press("Shift+Tab")
+                    self.assertTrue(page.evaluate("document.activeElement.closest('[role=dialog]') !== null"))
+                    page.keyboard.press("Tab")
+                    self.assertEqual(page.evaluate("document.activeElement.id"), "leme-modal-close")
+                    page.keyboard.press("Escape")
+                    self.assertTrue(abrir.evaluate("e => document.activeElement === e"))
+                    self.assertEqual(page.locator("#leme-modal-backdrop").get_attribute("aria-hidden"), "true")
+            self.assertEqual(page_errors, [])
+            self.assertEqual(console_errors, [])
+        finally:
+            context.close()
+
+    def test_recorte_graficos_e_exportacao_por_defesa(self) -> None:
+        payload = _fixture_mista()
+        # Outras opções de ano e de linha permanecem nos respectivos gráficos.
+        for ano, linha, cod in [(2024, "LP2", "EPT-9004"), (2025, "LP1", "EPT-9005")]:
+            payload["defesas"].append(dict(payload["defesas"][0], id=cod, ano=ano, linha_pesquisa=linha))
+        payload.update(total_defesas=5, total_producoes=9)
+        PainelEptV4Output.model_validate(payload)
+        context, page, page_errors, console_errors = self._abrir_pagina(
+            {"/public/painel-ept-v4.json": (json.dumps(payload), "application/json; charset=utf-8")}
+        )
+        try:
+            page.goto(f"{self.base_url}/index.html", wait_until="domcontentloaded")
+            page.select_option("#leme-filtro-ano", "2025")
+            page.select_option("#leme-filtro-linha", "LP2")
+            self.assertEqual(page.locator("#leme-stat-total").inner_text(), "5")
+            self.assertEqual(page.locator("#leme-stat-producoes").inner_text(), "9")
+            self.assertEqual(page.locator("#leme-contador strong").all_text_contents(), ["2", "3"])
+            self.assertEqual(page.locator("#leme-chart-ano [data-filter-valor='2025'] .leme-year-value").inner_text(), "3")
+            self.assertEqual(page.locator("#leme-chart-ano [data-filter-valor='2024'] .leme-year-value").inner_text(), "2")
+            self.assertIn("LP1", page.locator("#leme-chart-linha").inner_text())
+            self.assertIn("mesma linha", page.locator("#leme-csv-nota").inner_text())
+            for escopo, ids in (
+                ("todas", ["EPT-9002", "EPT-9003"]),
+                ("produtos", ["EPT-9002"]),
+                ("dissertacoes", ["EPT-9002", "EPT-9003"]),
+            ):
+                with self.subTest(escopo=escopo):
+                    page.click(f"button[data-escopo='{escopo}']")
+                    with page.expect_download() as download:
+                        page.locator("#leme-exportar-csv").press("Enter")
+                    with download.value.path().open(encoding="utf-8-sig", newline="") as arquivo:
+                        linhas = list(csv.DictReader(arquivo, delimiter=";"))
+                    self.assertCountEqual([linha["ID"] for linha in linhas], ids)
+                    self.assertTrue(all(linha["Ano"] == "2025" for linha in linhas))
+            self.assertEqual(page_errors, [])
+            self.assertEqual(console_errors, [])
+        finally:
+            context.close()
+
     def test_limpar_restaura_duas_defesas_e_tres_producoes(self) -> None:
         payload = _fixture_mista()
         com_produto = next(d for d in payload["defesas"] if d["produto"] and d["ano"] == 2024)
@@ -494,6 +566,10 @@ class TestFrontendSmoke(unittest.TestCase):
             page.goto(f"{self.base_url}{ELEMENTOR_HOST_PATH}", wait_until="domcontentloaded")
             page.wait_for_selector("#leme-painel-ept")
             self.assertEqual(page.locator("#leme-painel-loader").count(), 0)
+            metodo = page.locator(".leme-metodo summary")
+            metodo.press("Enter")
+            self.assertIn("eduCAPES", page.locator(".leme-metodo").inner_text())
+            metodo.press("Enter")
             page.wait_for_function(
                 f"document.getElementById('leme-stat-total')?.textContent === {json.dumps(esperado_defesas)}"
             )
@@ -508,6 +584,7 @@ class TestFrontendSmoke(unittest.TestCase):
             page.click("button[data-escopo='todas']")
             page.click("button[data-open-ranking='autor_referenciado']")
             self.assertIn("is-open", page.locator("#leme-modal-backdrop").get_attribute("class") or "")
+            self.assertEqual(page.evaluate("document.activeElement.id"), "leme-ranking-busca")
             page.fill("#leme-ranking-busca", "Freire")
             page.locator("#leme-ranking-busca").press("Escape")
             self.assertIn("is-open", page.locator("#leme-modal-backdrop").get_attribute("class") or "")

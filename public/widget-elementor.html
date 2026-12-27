@@ -49,7 +49,7 @@ letter-spacing: normal;
 text-transform: none;
 }
 #leme-painel-ept :focus-visible {
-outline: 3px solid rgba(59, 71, 229, .45);
+outline: 3px solid var(--leme-primary);
 outline-offset: 2px;
 border-radius: 10px;
 }
@@ -125,6 +125,25 @@ color: rgba(255, 255, 255, .95);
 font-size: 15px;
 line-height: 1.6;
 max-width: 100%;
+}
+#leme-painel-ept .leme-metodo {
+margin-bottom: 18px;
+padding: 0 18px;
+border: 1px solid var(--leme-border);
+border-radius: 16px;
+background: #fff;
+font-size: 15px;
+line-height: 1.6;
+}
+#leme-painel-ept .leme-metodo summary {
+padding: 12px 0;
+cursor: pointer;
+font-weight: 700;
+color: var(--leme-primary);
+}
+#leme-painel-ept .leme-metodo p {
+margin: 0 0 16px;
+max-width: 80ch;
 }
 #leme-painel-ept .leme-update {
 background: rgba(255, 255, 255, .18);
@@ -203,6 +222,18 @@ opacity: .5;
 cursor: not-allowed;
 transform: none;
 box-shadow: none;
+}
+#leme-painel-ept .leme-total-heading {
+margin: 0 0 10px;
+font-size: 16px;
+line-height: 1.4;
+color: var(--leme-text);
+}
+#leme-painel-ept .leme-csv-nota {
+margin: 0 0 16px;
+color: var(--leme-muted);
+font-size: 14px;
+line-height: 1.5;
 }
 #leme-painel-ept .leme-stats {
 display: grid;
@@ -1360,7 +1391,7 @@ padding: 18px;
 opacity: 0;
 visibility: hidden;
 pointer-events: none;
-transition: opacity .18s ease, visibility .18s ease;
+transition: opacity .18s ease;
 }
 #leme-painel-ept .leme-modal-backdrop.is-open {
 opacity: 1;
@@ -1719,6 +1750,21 @@ grid-template-columns: 1fr;
 }
 }
 @media (max-width: 720px) {
+#leme-painel-ept .leme-search,
+#leme-painel-ept .leme-ranking-search,
+#leme-painel-ept .leme-field select,
+#leme-painel-ept .leme-sort-select {
+font-size: 16px;
+}
+#leme-painel-ept .leme-export-btn,
+#leme-painel-ept .leme-card-detail-btn,
+#leme-painel-ept .leme-modal-close {
+font-size: 14px;
+min-height: 44px;
+}
+#leme-painel-ept #leme-graficos .leme-panel-head p {
+font-size: 14px;
+}
 #leme-painel-ept {
 padding: 16px;
 border-radius: 20px;
@@ -1869,13 +1915,27 @@ animation: none !important;
 <div>
 <div class="leme-eyebrow" aria-hidden="true">PAINEL PROFEPT</div>
 <h2>Bússola LEME – Navegador da Produção ProfEPT</h2>
-<p class="leme-subtitle">Trace sua rota por dissertações e produtos educacionais. Ajuste as coordenadas por tema, autor, orientador, ano, linha, macroprojeto e referências.</p>
+<p class="leme-subtitle">Acervo do ProfEPT no Instituto Federal Catarinense, campus Blumenau. Cada defesa reúne uma dissertação e um produto educacional.</p>
 </div>
 <div class="leme-update">
 <div>Período analisado: <strong id="leme-periodo">Carregando...</strong></div>
 <div id="leme-gerado-em" class="leme-update-meta"></div>
 </div>
 </div>
+<details class="leme-metodo">
+<summary>Sobre os dados e a metodologia</summary>
+<p><strong>Fontes e cobertura.</strong> O período corresponde aos anos de defesa do acervo.
+A atualização indica quando o painel de dados foi gerado. Nos detalhes de cada trabalho,
+consulte os links disponíveis para a dissertação e o produto educacional no eduCAPES.</p>
+<p><strong>Como ler os totais.</strong> Cada linha do CSV representa uma defesa.
+Em Todas, contamos a dissertação e somamos o produto quando há vínculo.
+Um link repetido pode aparecer em mais de uma defesa. Uma lacuna nos dados
+não comprova que o trabalho esteja ausente na origem.</p>
+<p><strong>Classificação.</strong> O lemeept-extractor combina extração por regras,
+análise assistida por modelos de linguagem e revisão humana. Ao interpretar a base
+epistemológica, confira os trechos e as páginas indicados. O selo de curadoria
+registra a revisão humana. A confiança do modelo e a revisão são informações distintas.</p>
+</details>
 <section id="leme-graficos" class="leme-panel" aria-label="Visualizações bibliométricas">
 <div class="leme-panel-head">
 <div>
@@ -2005,6 +2065,7 @@ formatos específicos.</p>
 </div>
 </div>
 </section>
+<h3 class="leme-total-heading">Acervo completo · totais sem filtros</h3>
 <div class="leme-stats" aria-label="Indicadores gerais do painel">
 <div class="leme-stat"><strong id="leme-stat-total">—</strong><span>defesas analisadas</span></div>
 <div class="leme-stat"><strong id="leme-stat-producoes">—</strong><span>produções bibliográficas e
@@ -2063,13 +2124,14 @@ id="leme-filtro-base" data-campo="base_epistemologica" data-default="Todas"></se
 <option value="autor_asc">Autor(a) (A–Z)</option>
 </select>
 </div>
-<button id="leme-exportar-csv" class="leme-export-btn" type="button">Baixar resultados (.CSV)</button>
+<button id="leme-exportar-csv" aria-describedby="leme-csv-nota" class="leme-export-btn" type="button">Baixar resultados (.CSV)</button>
 <div class="leme-view" role="group" aria-label="Alternar visualização">
 <button id="leme-view-cards" class="is-active" type="button" aria-pressed="true">Cartões</button>
 <button id="leme-view-table" type="button" aria-pressed="false">Tabela</button>
 </div>
 </div>
 </div>
+<p id="leme-csv-nota" class="leme-csv-nota">O CSV inclui todas as páginas do recorte, com uma linha por defesa.</p>
 <div id="leme-resultados" class="leme-results"></div>
 <nav id="leme-paginacao" class="leme-pagination" aria-label="Paginação de resultados"></nav>
 <div id="leme-modal-backdrop" class="leme-modal-backdrop" aria-hidden="true">
@@ -3460,7 +3522,12 @@ chartCards.forEach(card => {
 const permitidos = (card.dataset.chartScope || "").split(/\s+/);
 card.classList.toggle("is-hidden", !permitidos.includes(escopo));
 });
-const dica = " Clique em um ou mais itens nos gráficos para combinar filtros.";
+const dica = " Selecione itens para combinar filtros. Cada gráfico de filtro mantém as opções da própria categoria e aplica os demais filtros.";
+const notaCsv = raiz.querySelector("#leme-csv-nota");
+if (notaCsv) {
+notaCsv.textContent = "O CSV inclui todas as páginas do recorte, com uma linha por defesa." +
+(escopo === "todas" ? " A dissertação e o produto vinculado ficam na mesma linha." : "");
+}
 if (escopo === "dissertacoes") {
 chartAnoTitle.textContent = "Dissertações defendidas por ano";
 graficosDesc.textContent = (acervoTemProdutos
@@ -3675,7 +3742,7 @@ const rotuloUnidade = escopo === "dissertacoes"
 : escopo === "produtos"
 ? "produto(s) educacional(is)"
 : "produção(ões) (" + lista.length + " defesas)";
-graficosNota.textContent = totalItensEscopo.toLocaleString("pt-BR") + " " + rotuloUnidade;
+graficosNota.textContent = "Recorte atual: " + totalItensEscopo.toLocaleString("pt-BR") + " " + rotuloUnidade;
 }
 function renderBadgesCard(item) {
 const badges = [];

@@ -17,13 +17,27 @@
             <div>
                 <div class="leme-eyebrow" aria-hidden="true">PAINEL PROFEPT</div>
                 <h2>Bússola LEME – Navegador da Produção ProfEPT</h2>
-                <p class="leme-subtitle">Trace sua rota por dissertações e produtos educacionais. Ajuste as coordenadas por tema, autor, orientador, ano, linha, macroprojeto e referências.</p>
+                <p class="leme-subtitle">Acervo do ProfEPT no Instituto Federal Catarinense, campus Blumenau. Cada defesa reúne uma dissertação e um produto educacional.</p>
             </div>
             <div class="leme-update">
                 <div>Período analisado: <strong id="leme-periodo">Carregando...</strong></div>
                 <div id="leme-gerado-em" class="leme-update-meta"></div>
             </div>
         </div>
+        <details class="leme-metodo">
+            <summary>Sobre os dados e a metodologia</summary>
+            <p><strong>Fontes e cobertura.</strong> O período corresponde aos anos de defesa do acervo.
+                A atualização indica quando o painel de dados foi gerado. Nos detalhes de cada trabalho,
+                consulte os links disponíveis para a dissertação e o produto educacional no eduCAPES.</p>
+            <p><strong>Como ler os totais.</strong> Cada linha do CSV representa uma defesa.
+                Em Todas, contamos a dissertação e somamos o produto quando há vínculo.
+                Um link repetido pode aparecer em mais de uma defesa. Uma lacuna nos dados
+                não comprova que o trabalho esteja ausente na origem.</p>
+            <p><strong>Classificação.</strong> O lemeept-extractor combina extração por regras,
+                análise assistida por modelos de linguagem e revisão humana. Ao interpretar a base
+                epistemológica, confira os trechos e as páginas indicados. O selo de curadoria
+                registra a revisão humana. A confiança do modelo e a revisão são informações distintas.</p>
+        </details>
         <section id="leme-graficos" class="leme-panel" aria-label="Visualizações bibliométricas">
             <div class="leme-panel-head">
                 <div>
@@ -153,6 +167,7 @@
                 </div>
             </div>
         </section>
+        <h3 class="leme-total-heading">Acervo completo · totais sem filtros</h3>
         <div class="leme-stats" aria-label="Indicadores gerais do painel">
             <div class="leme-stat"><strong id="leme-stat-total">—</strong><span>defesas analisadas</span></div>
             <div class="leme-stat"><strong id="leme-stat-producoes">—</strong><span>produções bibliográficas e
@@ -211,13 +226,14 @@
                         <option value="autor_asc">Autor(a) (A–Z)</option>
                     </select>
                 </div>
-                <button id="leme-exportar-csv" class="leme-export-btn" type="button">Baixar resultados (.CSV)</button>
+                <button id="leme-exportar-csv" aria-describedby="leme-csv-nota" class="leme-export-btn" type="button">Baixar resultados (.CSV)</button>
                 <div class="leme-view" role="group" aria-label="Alternar visualização">
                     <button id="leme-view-cards" class="is-active" type="button" aria-pressed="true">Cartões</button>
                     <button id="leme-view-table" type="button" aria-pressed="false">Tabela</button>
                 </div>
             </div>
         </div>
+        <p id="leme-csv-nota" class="leme-csv-nota">O CSV inclui todas as páginas do recorte, com uma linha por defesa.</p>
         <div id="leme-resultados" class="leme-results"></div>
         <nav id="leme-paginacao" class="leme-pagination" aria-label="Paginação de resultados"></nav>
         <div id="leme-modal-backdrop" class="leme-modal-backdrop" aria-hidden="true">
