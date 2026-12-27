@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   verify:
+    if: github.ref == 'refs/heads/main'
     name: Verify Frontend & Data Contract
     runs-on: ubuntu-latest
     steps:
@@ -63,6 +64,7 @@ jobs:
         run: uv run --no-sync python -m unittest tests/test_frontend_smoke.py -v
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: verify
     environment:
       name: github-pages
