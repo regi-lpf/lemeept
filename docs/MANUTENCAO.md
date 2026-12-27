@@ -89,6 +89,34 @@ Os caminhos com `eol=lf` devem mostrar `i/lf` e `w/lf`. Em uma cópia descartáv
 
 **Aceite.** Outro mantenedor consegue ensaiar uma atualização e a restauração da versão anterior em ambiente local, seguindo o guia sem ajuda do autor.
 
+#### Decisão sobre branches
+
+O histórico mostra integração via `develop` nos PRs [#5](https://github.com/regi-lpf/lemeept/pull/5) e [#11](https://github.com/regi-lpf/lemeept/pull/11), e integração direta na `main` no [#8](https://github.com/regi-lpf/lemeept/pull/8). Na comparação de `main` em `c92e3b9` com `develop` em `26fa8eb`, o conteúdo era idêntico. A CI examina PRs para `main`. Os workflows não indicam homologação separada em `develop`.
+
+**Proposta para decisão da equipe.** Se não houver homologação externa, criar branches curtas a partir da `main` atualizada e abrir PR direto para ela. Se houver necessidade de PRs para `develop`, incluir esse destino na CI antes de depender dos seus resultados. Até a decisão, manter o fluxo existente e preservar ambas as branches. Para reavaliar, consultar os PRs recentes e comparar `git rev-list --left-right --count origin/main...origin/develop` e `git diff --stat origin/main origin/develop` após atualizar as referências.
+
+#### Ensaio independente sem publicação
+
+1. Na raiz do repositório, confira `git status --short --branch` e `git rev-parse HEAD`. Anote o estado inicial. Use Python 3.12 ou 3.14. Se não houver ambiente preparado, execute `uv sync --frozen --no-install-project --group dev`. A instalação pode exigir internet. O ensaio em si dispensa rede, Chromium, credenciais, PDFs e serviços de IA.
+2. Com o [acervo versionado](../public/painel-ept-v4.json) disponível, execute `uv run --no-sync python scripts/ensaiar_atualizacao.py`. Com a virtualenv já instalada, também é possível usar `.venv\Scripts\python.exe scripts/ensaiar_atualizacao.py` no PowerShell ou `.venv/bin/python scripts/ensaiar_atualizacao.py` no Linux.
+3. O [ensaio](../scripts/ensaiar_atualizacao.py) valida o JSON v4 e usa somente um diretório temporário. Compila uma defesa, guarda uma cópia de registros e saídas, inclui outra defesa e recompila. Prioriza uma pendência na segunda etapa quando possível. Depois restaura a primeira cópia em diretório vazio, confere IDs e totais e compara os arquivos byte a byte, inclusive a presença ou ausência do CSV.
+4. Com o acervo de 20/11/2026, espere um percurso de 1 defesa e 2 produções para 2 e 4, retornando a 1 e 2. Exija saída zero e a mensagem de restauração bem-sucedida. Repita `git status --short --branch` e confirme que o estado não mudou. Registre no relatório o SHA, o sistema, a versão do Python e o resultado. Se falhar, pare antes de qualquer operação real e investigue a primeira divergência.
+
+O ensaio comprova compilação e retorno local da amostra. A recuperação do arquivo institucional completo exige o backup privado correspondente.
+
+#### Atualização de uma instância real
+
+1. **Localize a referência saudável.** Consulte o último deploy bem-sucedido do Pages e valide a versão com a equipe. Confira o SHA com `git log -1 -- public/painel-ept-v4.json` na cópia correspondente. O último commit do JSON pode ser anterior ao deploy. Registre ambos, o campo `gerado_em`, os totais e as pendências. Preserve uma cópia da versão íntegra antes de começar.
+2. **Recupere os dados privados.** Na máquina de operação, localize `data/stage1_manifest.json`, `data/cache_educapes/`, `data/stage2_payloads/`, `data/records/` e `pdf/dissertacoes/`. Solicite ao responsável pela coleta a cópia restrita do mesmo lote, incluindo o CSV de curadoria se houver decisões ainda não compiladas. Compare IDs e hashes dos PDFs com o manifesto. O Git guarda a saída pública e não recupera esses originais. Não reconstrua o histórico de curadoria pelo JSON público.
+3. **Confirme os acessos.** Solicite acesso ao repositório e Pages à administração do repositório, ao Elementor à administração do Portal LEME e aos arquivos e decisões à equipe de coleta e curadoria. A equipe precisa confirmar os titulares, seus substitutos e o endereço do backup em registro institucional restrito. Esses dados não estão comprovados no repositório. Se faltar um insumo, suspenda a atualização real. Mantenha credenciais fora do Git e dos relatórios.
+4. **Trabalhe em cópia isolada.** Preserve o lote anterior em local restrito. Siga a [operação do IFC](../README.md#3-operação-local-da-instância-de-referência-leme--ifc-blumenau) em ambiente com o projeto instalado. Execute coleta autorizada e extração, investigue falhas no manifesto e confira as diferenças por ID. Para atualizar somente dados determinísticos de registros existentes, use `uv run lemeept-extractor llm --sync-deterministico`. Novas inferências dependem da autorização institucional. Não force sobrescrita de curados.
+5. **Compile e revise.** Confira o CSV antes de `uv run lemeept-extractor compile`. A compilação aplica decisões aos registros e substitui ou remove o CSV. Compare o conjunto de IDs, os totais, as mudanças por campo e as pendências com o lote anterior e a curadoria. Execute as verificações do ciclo 1 e confira o recorte e o CSV conforme a [metodologia](METODOLOGIA.md). Se houve alteração de fontes do painel, regenere os artefatos correspondentes. Verifique o diff e exclua do envio dados privados e arquivos temporários.
+6. **Publique somente com autorização.** Registre as evidências no PR. A integração na `main` pode acionar automaticamente o Pages e atualizar o WordPress. Siga a rotina abaixo para verificar o resultado. Guarde o novo lote privado validado associado ao SHA da publicação.
+
+#### Restauração da instância
+
+Interrompa novas atualizações e preserve o lote com falha para diagnóstico. Recupere o SHA saudável em uma cópia separada, por exemplo com `git worktree add --detach ../leme-recuperacao SHA_SAUDAVEL`, substituindo o identificador pelo SHA registrado. Recupere o backup privado correspondente em diretórios vazios. Não misture registros de lotes diferentes. Confira hashes, IDs, totais, decisões e saídas antes de retomar a coleta. Para restaurar o site, use os artefatos versionados daquele SHA e revise a reversão em PR próprio. Recompilar pode mudar a data de geração. A restauração remota também depende de autorização.
+
 ## Rotina de manutenção
 
 Trabalhar em uma mudança por vez, em branch curta `codex/<assunto>`. Usar a issue ou o PR como registro único. Para ajuste simples, basta descrever a correção e a verificação. Para mudança funcional, registrar objetivo, resultado esperado, restrições e cenários de aceite. Guardar especificação duradoura para decisões estruturais, como uma migração do contrato.
