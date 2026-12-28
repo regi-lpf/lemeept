@@ -84,16 +84,20 @@ Os caminhos com `eol=lf` devem mostrar `i/lf` e `w/lf`. Em uma cópia descartáv
 
 ### 3. Continuidade da operação
 
-- Confirmar se `develop` atende a uma necessidade de homologação ou integração. Se dispensável, propor branches curtas a partir de `main` e PR direto para ela. Se mantida como destino de PRs, incluir essa branch na CI. Preservar o fluxo vigente até a decisão da equipe.
+- Manter a `main` como única branch permanente e usar uma branch curta por mudança, com PR direto para a `main`.
 - Consolidar no guia existente como preparar o ambiente, localizar o último acervo, atualizar, revisar, publicar e restaurar. Indicar onde recuperar dados não versionados e quem administra os acessos, sem registrar segredos.
 
 **Aceite.** Outro mantenedor consegue ensaiar uma atualização e a restauração da versão anterior em ambiente local, seguindo o guia sem ajuda do autor.
 
-#### Decisão sobre branches
+#### Fluxo de branches
 
-O histórico mostra integração via `develop` nos PRs [#5](https://github.com/regi-lpf/lemeept/pull/5) e [#11](https://github.com/regi-lpf/lemeept/pull/11), e integração direta na `main` no [#8](https://github.com/regi-lpf/lemeept/pull/8). Na comparação de `main` em `c92e3b9` com `develop` em `26fa8eb`, o conteúdo era idêntico. A CI examina PRs para `main`. Os workflows não indicam homologação separada em `develop`.
+A equipe confirmou que não há homologação externa dependente de `develop`. A branch foi descontinuada após a integração dos ciclos [#12](https://github.com/regi-lpf/lemeept/pull/12), [#13](https://github.com/regi-lpf/lemeept/pull/13) e [#14](https://github.com/regi-lpf/lemeept/pull/14). Seu histórico permanece na `main`.
 
-**Proposta para decisão da equipe.** Se não houver homologação externa, criar branches curtas a partir da `main` atualizada e abrir PR direto para ela. Se houver necessidade de PRs para `develop`, incluir esse destino na CI antes de depender dos seus resultados. Até a decisão, manter o fluxo existente e preservar ambas as branches. Para reavaliar, consultar os PRs recentes e comparar `git rev-list --left-right --count origin/main...origin/develop` e `git diff --stat origin/main origin/develop` após atualizar as referências.
+1. Confira `git status --short --branch` e preserve qualquer trabalho local. Com a árvore limpa, execute `git switch main`, `git fetch origin --prune` e `git merge --ff-only origin/main`. Confirme que `git rev-list --left-right --count main...origin/main` retorna dois zeros. Se houver divergência, investigue antes de continuar.
+2. Crie a branch com `git switch -c codex/assunto`, substituindo `assunto` pela mudança. Faça commits separados, execute os testes relacionados e confira `git diff --check origin/main...HEAD`.
+3. Quando autorizado, envie a branch com `git push -u origin HEAD` e abra um PR em rascunho para `main`. Revise o diff e os resultados da CI do último commit. Registre também a validação visual local ou manual quando aplicável.
+4. Com autorização de integração, use merge commit. Acompanhe a CI e o Pages do SHA integrado e confira a Bússola no WordPress. Volte à `main` e repita a sincronização do primeiro passo.
+5. Antes da limpeza, confirme que não há PR dependente e que as pontas local e remota da branch constam em `git branch -a --merged main`. Se houver commits exclusivos, preserve a branch. Com autorização para excluir, remova a branch remota e a local com `git push origin --delete codex/assunto` e `git branch -d codex/assunto`. Confira a sincronização e o estado final com `git status --short --branch`.
 
 #### Ensaio independente sem publicação
 
