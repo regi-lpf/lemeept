@@ -1,12 +1,12 @@
 # Changelog — `lemeept` & `lemeept-extractor`
 
-Todas as mudanças notáveis do ecossistema **LEME / ProfEPT** (portal analítico `lemeept` e pacote distribuível `lemeept-extractor`) são documentadas neste arquivo no formato *Keep a Changelog*.
+Este histórico reúne as mudanças da [Bússola EPT](https://lemept.com.br/bussola-ept/) e do pacote Python `lemeept-extractor`.
 
 ---
 
 ## [Não lançado]
 
-Mudanças integradas à `main` após a tag `v0.4.1-beta`. O painel recebeu essas atualizações pelo GitHub Pages. A versão do pacote Python permanece `0.4.1b0`. O contrato v4 e o acervo de referência foram preservados.
+O painel já recebeu as atualizações dos três ciclos de manutenção. O pacote Python continua na versão [v0.4.1-beta](https://github.com/regi-lpf/lemeept/tree/v0.4.1-beta) (`0.4.1b0`). O contrato v4 e o acervo de referência foram preservados.
 
 ### Adicionado
 
