@@ -1,56 +1,49 @@
-# LEME / ProfEPT — Portal Analítico (`lemeept`) & Extrator Universal (`lemeept-extractor`)
+# Bússola EPT e lemeept-extractor
 
-> **Escopo deste documento:** Porta de entrada do repositório: arquitetura em duas camadas, guia rápido para adoção em outras instituições/programas, guia operacional da instância IFC Blumenau, build do painel Elementor, testes e empacotamento.
+A **[Bússola EPT](https://lemept.com.br/bussola-ept/)** reúne as dissertações e os produtos educacionais do ProfEPT no Instituto Federal Catarinense, campus Blumenau. O LEME mantém o painel e o **[lemeept-extractor](src/lemeept_extractor)**, pacote Python que outras instituições podem usar para organizar seus acervos.
 
-Este repositório abriga dois componentes desacoplados e complementares:
+## Consultar o acervo
 
-1. **`lemeept` (Instância Bússola LEME / ProfEPT — IFC Blumenau):** o portal web publicado no GitHub Pages e incorporado no WordPress/Elementor ([index.html](index.html), [frontend/](frontend), [public/](public), [collectors/ifc_blumenau.py](collectors/ifc_blumenau.py), [config/ifc_blumenau_catalogos.json](config/ifc_blumenau_catalogos.json) e [lemeept.toml](lemeept.toml)).
-2. **`lemeept-extractor` ([src/lemeept_extractor/](src/lemeept_extractor)):** pacote Python distribuível (`pip` / `uvx`, CLI `lemeept-extractor`) que implementa a pipeline bibliométrica agnóstica em 4 etapas + gerador parametrizável do frontend BI, utilizável por qualquer Instituição Associada da Rede ProfEPT ou outro programa de pós-graduação.
+O [acervo gerado em 20/11/2026](public/painel-ept-v4.json) cobre o período de 2020 a 2026 e contabiliza **112 defesas e 224 produções**. Cada defesa do ProfEPT corresponde a uma dissertação e um produto educacional. O painel conta os vínculos registrados, inclusive quando duas defesas apontam para o mesmo endereço.
 
----
+Para reproduzir um recorte, selecione **Todas**, ano **2024** e linha **LP1**. O contador mostra 23 defesas e 46 produções. O CSV inclui as 23 defesas, uma por linha, mesmo que a primeira página exiba apenas 12 cartões. Os gráficos mantêm as alternativas da própria categoria para facilitar a troca de filtros.
 
-## Mapa da Documentação
+Consulte [Metodologia](docs/METODOLOGIA.md) para interpretar as evidências, a confiança das classificações e as pendências de revisão manual.
 
-| Documento | Responsabilidade Única |
-| :--- | :--- |
-| **[README.md](README.md)** | Visão geral do projeto, guias rápidos (outra instituição e instância IFC), Elementor, testes e build. |
-| **[docs/METODOLOGIA.md](docs/METODOLOGIA.md)** | Corpus, métodos de classificação, revisão humana, interpretação dos indicadores e limites de reprodução. |
-| **[docs/MANUTENCAO.md](docs/MANUTENCAO.md)** | Guia canônico dos ciclos de manutenção, procedimentos e critérios de aceite da Bússola EPT. |
-| **[CHANGELOG.md](CHANGELOG.md)** | Histórico de versões (`v0.4.1-beta` e `v0.4.0-beta`: pipeline universalizada, auditoria anti-overengineering, performance e smoke tests E2E). |
-| **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)** | Diagrama de fluxo Mermaid, estrutura modular, mapa de diretórios e regras de governança. |
-| **[docs/CONTRATO_DADOS.md](docs/CONTRATO_DADOS.md)** | Taxonomia CAPES/ProfEPT (Linhas, MPs, 9 Tipos, 5 Públicos, 8 Níveis, 7 Matrizes) e regras de evidência. |
-| **[docs/DOCUMENTACAO_TECNICA.md](docs/DOCUMENTACAO_TECNICA.md)** | Referência de engenharia: stack, variáveis `.env`, schemas Pydantic v2 (`models.py`), módulos e CI/CD. |
-| **[docs/AUDITORIA_E_REFATORACAO.md](docs/AUDITORIA_E_REFATORACAO.md)** | Registro rastreável das auditorias (`AUD-01..33`, `FE-01..32`, `CI-01`) e backlog futuro. |
-| **[docs/RELATORIOS.md](docs/RELATORIOS.md)** | Fotografia empírica do acervo compilado (`112` defesas / `224` produções), tokens e marcos por etapa. |
+## Onde começar
 
----
+| Objetivo | Referência |
+| --- | --- |
+| Preparar uma atualização ou restaurar o acervo | [Guia canônico de manutenção](docs/MANUTENCAO.md) |
+| Entender a coleta e o processamento | [Arquitetura](docs/ARQUITETURA.md) e [documentação técnica](docs/DOCUMENTACAO_TECNICA.md) |
+| Consultar campos, taxonomias e regras de evidência | [Contrato de dados v4](docs/CONTRATO_DADOS.md) |
+| Examinar resultados e limitações | [Relatórios](docs/RELATORIOS.md) e [auditoria](docs/AUDITORIA_E_REFATORACAO.md) |
+| Identificar mudanças por versão | [Changelog](CHANGELOG.md) |
 
-## 1. Visão Geral da Pipeline Universal (`lemeept-extractor`)
+## 1. Executar localmente
 
-| Etapa / Subcomando | Função | Entrada Principal | Saída |
-| :--- | :--- | :--- | :--- |
-| **`ingest`** (`Stage 1`) | Ingestão via CSV ou pasta local de PDFs (preservando IDs `EPT-XXXX`, `%PDF-` e `SHA-256`) | `--csv` ou `--pdfs-dir` | `data/stage1_manifest.json` |
-| **`extract`** (`Stage 2`) | Extração determinística (`pymupdf`), cache incremental `SHA-256` (`--forcar`), recortes textuais, referências ABNT, coorientação e eduCAPES | `data/stage1_manifest.json` + PDFs | `data/stage2_payloads/EPT-XXXX.json` |
-| **`llm`** (`Stage 3`) | Inferência semântica enxuta (Gemini, OpenRouter, Ollama ou `llama-server`) + `--sync-deterministico` | `data/stage2_payloads/` + `.env` | `data/records/EPT-XXXX.json` |
-| **`compile`** (`Stage 4`) | Curadoria humana via CSV, reconciliação global de autores e validação Pydantic v2 | `data/records/` + CSV de revisão | `public/painel-ept-v4.json` |
-| **`build-frontend`** | Renderiza templates `[frontend]` e compila bundle autocontido `wpautop`-safe para Elementor | `lemeept.toml` + templates/fontes | `index.html`, `frontend/`, `public/widget-elementor.html`, `public/loader-elementor.html` |
-
-* **Modo somente dissertações (`--somente-dissertacoes` / `sem_produto=true`):** para programas sem produto educacional vinculado, desativa busca/inferência de produto e calcula `total_producoes = total_defesas + defesas_com_produto`.
-* **Configuração por instituição (`lemeept.toml`):** centraliza `[instituicao]`, `[catalogos]` (overlays externos de docentes/referências), `[llm]` (`skill_path` opcional) e `[frontend]` (títulos, eyebrow e URLs de produção/local).
-
----
-
-## 2. Uso em Outra Instituição ou Programa (Pacote Universal)
-
-Requer Python `>=3.12`. Em um diretório próprio da instituição:
+Use Python 3.12 ou superior e `uv`. Na raiz do repositório, prepare o ambiente e execute o [ensaio de atualização e restauração](scripts/ensaiar_atualizacao.py).
 
 ```bash
-# 1. Instalar o pacote universal (do repositório local, GitHub Release ou wheel)
-pip install lemeept-extractor
-# ou com uv: uv pip install lemeept-extractor
+uv sync --frozen --group dev
+uv run --no-sync python scripts/ensaiar_atualizacao.py
+```
 
-# 2. (Opcional) Configurar lemeept.toml e .env (chaves LLM para a Etapa 3)
-cat > lemeept.toml <<'EOF'
+Após a instalação, o ensaio funciona sem rede, PDFs ou credenciais. Ele compila uma amostra em diretório temporário, inclui uma segunda defesa e restaura os arquivos anteriores byte a byte. Com o acervo de referência, os totais passam de 1 defesa e 2 produções para 2 e 4, depois retornam a 1 e 2.
+
+Para visualizar o painel, execute o comando abaixo e abra [a prévia local](http://127.0.0.1:8000/). Encerre o servidor com Ctrl+C.
+
+```bash
+uv run --no-sync python -m http.server 8000 --bind 127.0.0.1
+```
+
+## 2. Usar o extrator em outra instituição
+
+Em um ambiente virtual ativo, instale o pacote a partir da raiz deste repositório com `python -m pip install .` ou instale o wheel gerado por `uv build`. Execute os próximos passos em um diretório próprio da instituição.
+
+Crie um arquivo `lemeept.toml`. Adapte os nomes e a URL à hospedagem do seu painel. A [configuração do IFC](lemeept.toml) também exemplifica o uso de catálogos institucionais.
+
+```toml
 [instituicao]
 nome = "Instituto Federal Exemplo (IFE)"
 campus = "Campus Central"
@@ -62,77 +55,57 @@ titulo = "Painel Bibliométrico – IFE"
 eyebrow = "PROFEPT IFE"
 titulo_graficos = "Panorama da Produção"
 json_url = "https://exemplo.github.io/painel/public/painel-ept-v4.json"
-EOF
-
-# 3. Executar as 4 etapas + geração completa do site/widget
-lemeept-extractor ingest --csv acervos.csv
-# (ou a partir de PDFs locais sem produto educacional:)
-# lemeept-extractor ingest --pdfs-dir ./meus_pdfs --somente-dissertacoes
-
-lemeept-extractor extract
-lemeept-extractor llm
-lemeept-extractor compile
-lemeept-extractor build-frontend --emit-site
 ```
 
-Com `--emit-site`, o pacote emite `index.html`, `frontend/{styles.css,app.js}`, `public/widget-elementor.html` e `public/loader-elementor.html` já parametrizados para a sua instituição, prontos para GitHub Pages e Elementor.
+| Comando | Função | Saída principal |
+| --- | --- | --- |
+| `lemeept-extractor ingest --csv acervos.csv` | Identifica as defesas e verifica os PDFs locais ou remotos | `data/stage1_manifest.json` |
+| `lemeept-extractor extract` | Extrai texto e metadados, consulta o eduCAPES e reutiliza o cache por SHA-256 | `data/stage2_payloads/` |
+| `lemeept-extractor llm` | Classifica os registros com o modelo configurado | `data/records/` |
+| `lemeept-extractor compile` | Aplica decisões da curadoria e valida o contrato v4 | `public/painel-ept-v4.json` |
+| `lemeept-extractor build-frontend --emit-site` | Gera o site e os artefatos do Elementor | `index.html`, `frontend/` e `public/` |
 
----
+Para um programa sem produtos educacionais, configure `somente_dissertacoes = true`. Se os documentos estiverem em uma pasta, use `lemeept-extractor ingest --pdfs-dir ./meus_pdfs --somente-dissertacoes` no lugar da ingestão por CSV.
+
+Antes de executar `llm`, configure o provedor e confira quais trechos serão transmitidos. O envio a terceiros requer autorização institucional. Guarde credenciais fora do repositório.
 
 ## 3. Operação Local da Instância de Referência (LEME / IFC Blumenau)
 
-```bash
-# Ambiente de desenvolvimento
-uv sync
-cp .env.dev .env
+Para uma atualização real, siga o [guia de manutenção](docs/MANUTENCAO.md). Recupere o último lote privado e guarde uma cópia antes de começar. O Git não inclui os PDFs, o manifesto, o cache ou os registros individuais. Se precisar de um arquivo `.env`, use `.env.dev` como referência e preserve qualquer configuração existente.
 
-# Etapa 1A (específica do IFC Blumenau, fora do pacote universal)
+O [coletor do IFC](collectors/ifc_blumenau.py) substitui a etapa `ingest`. Na cópia de trabalho, execute uma etapa por vez e confira o manifesto antes da extração.
+
+```bash
 uv run python collectors/ifc_blumenau.py
-
-# Etapas 2, 3 e 4 via CLI universal (lê ./lemeept.toml automaticamente)
 uv run lemeept-extractor extract
-uv run lemeept-extractor llm                  # ou --sync-deterministico offline
-uv run lemeept-extractor compile
 ```
 
-* **Depuração pontual e cache:** use `--id EPT-0001` em `extract` e `llm`. A Etapa 2 pula automaticamente PDFs cujo `SHA-256` já coincide em cache (use `--forcar` para reprocessar). Na Etapa 3, sobrescrever registro existente exige `--sobrescrever` (e `--forcar-curados` quando `curado_humano: true`).
-* **Curadoria humana (`base_epistemologica`):** edite [public/revisao_epistemologica_pendente.csv](public/revisao_epistemologica_pendente.csv) (`UTF-8-SIG`, `;`), preencha `base_epistemologica_aprovada` e `status_curadoria` (`APROVADO` ou `MANTER_NULO`) e rode `uv run lemeept-extractor compile`.
+- **Registros existentes.** Use `uv run lemeept-extractor llm --sync-deterministico` para sincronizar campos determinísticos sem nova inferência. Esse comando não classifica novas defesas.
+- **Novas classificações.** Com o provedor autorizado, execute `uv run lemeept-extractor llm`. Para investigar um caso, use `--id EPT-0001` em `extract` ou `llm`. A extração aceita `--forcar`. A inferência exige `--sobrescrever` para substituir registros existentes e também `--forcar-curados` para os já revisados.
+- **Curadoria.** Se houver [pendências](public/revisao_epistemologica_pendente.csv), preserve o formato CSV em UTF-8 com BOM e o separador `;`. Para aprovar uma base, marque `APROVADO` em `status_curadoria` e preencha `base_epistemologica_aprovada`. Para confirmar que a base deve permanecer vazia, marque `MANTER_NULO`. Ambas as decisões registram `curado_humano` e preservam a confiança original.
+- **Compilação.** Execute `uv run lemeept-extractor compile`. O comando aplica as decisões aos registros, gera o JSON e reescreve o CSV ou o remove quando não restam pendências. Compare IDs, totais e diferenças com a curadoria antes de integrar.
 
----
+## 4. Painel e Elementor
 
-## 4. Preview Local e Deploy no Elementor (`public/`)
+Edite o [template HTML](src/lemeept_extractor/templates/frontend/index.template.html), os [estilos](frontend/styles.css), o [JavaScript](frontend/app.js) ou a seção `[frontend]` de [lemeept.toml](lemeept.toml). Para regenerar o site completo, use `uv run python scripts/build_frontend.py --emit-site`. Revise o diff dos arquivos gerados e preserve os finais de linha definidos em [.gitattributes](.gitattributes).
 
-```bash
-# Preview HTTP local (prioriza ./public/painel-ept-v4.json via data-json-url-local)
-python3 -m http.server 8000
-```
+O [GitHub Pages](.github/workflows/pages.yml) publica a partir de `main`. Na instalação inicial do WordPress, cole o [loader](public/loader-elementor.html) no widget **HTML** do Elementor. Ele carrega o [widget](public/widget-elementor.html) hospedado no Pages. As atualizações rotineiras chegam automaticamente à Bússola.
 
-Após editar [index.html](index.html), [frontend/styles.css](frontend/styles.css) ou [frontend/app.js](frontend/app.js), recompile e valide os artefatos publicados:
+## 5. Verificação e manutenção
 
-```bash
-python3 scripts/build_frontend.py --emit-loader
-python3 scripts/build_frontend.py --check --emit-loader
-```
-
-> **Deploy no Elementor / WordPress:** em produção via GitHub Pages (publicado a partir da branch `main` por [.github/workflows/pages.yml](.github/workflows/pages.yml) em `_site/public/`), cole uma única vez o snippet [public/loader-elementor.html](public/loader-elementor.html) (ou, offline, [public/widget-elementor.html](public/widget-elementor.html)) **exclusivamente no Widget HTML (`</>`)** do Elementor — **nunca** no widget **Editor de Texto** (TinyMCE/`wpautop` corrompe tags e scripts).
-
----
-
-## 5. Verificação, CI/CD e Empacotamento (`uv build`)
+Com o ambiente da seção 1, execute em Bash. O [guia de manutenção](docs/MANUTENCAO.md) inclui os comandos equivalentes para PowerShell.
 
 ```bash
-ruff check --select F,E9,E402,B src/ collectors/ scripts/ tests/
+uv run --no-sync playwright install chromium
+uvx ruff check --select F,E9,E402,B src/ collectors/ scripts/ tests/
 PYTHONPATH=src uv run --no-sync python -m compileall -q src collectors scripts tests
 LEMEEPT_REQUIRE_SMOKE=1 PYTHONPATH=src uv run --no-sync python -m unittest discover -s tests -v
-python3 scripts/build_frontend.py --check --emit-loader
-python3 scripts/build_frontend.py --from-template --check --emit-loader
-uv build
+uv run --no-sync python scripts/build_frontend.py --check --emit-loader
+uv run --no-sync python scripts/build_frontend.py --from-template --check --emit-loader
 ```
 
-O workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) executa essa verificação em matriz Python `3.12`/`3.14`, valida [public/painel-ept-v4.json](public/painel-ept-v4.json) contra `PainelEptV4Output`, audita a inclusão/exclusão do `.whl` em `dist/` e testa a CLI `lemeept-extractor` em ambiente virtual isolado.
+A `main` é a única branch permanente. Abra uma branch curta `codex/<assunto>` e encaminhe o PR diretamente à `main`. A [CI](.github/workflows/ci.yml) valida Python 3.12 e 3.14, o contrato v4, o painel em Chromium e a distribuição do pacote. Para gerar o wheel e a distribuição de fontes localmente, execute `uv build`.
 
----
+## 6. Citação e licença
 
-## 6. Citação Científica e Licença
-
-Licenciado sob **MIT** ([LICENSE](LICENSE)). Se utilizar o portal `lemeept` ou o pacote `lemeept-extractor` em pesquisas ou relatórios institucionais, cite conforme [CITATION.cff](CITATION.cff) (compatível com GitHub Citation e arquivamento com DOI no Zenodo).
+Para citar o projeto em trabalhos acadêmicos, consulte [CITATION.cff](CITATION.cff). O código é distribuído sob a [licença MIT](LICENSE).
