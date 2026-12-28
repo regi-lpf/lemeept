@@ -4,6 +4,37 @@ Todas as mudanças notáveis do ecossistema **LEME / ProfEPT** (portal analític
 
 ---
 
+## [Não lançado]
+
+Mudanças integradas à `main` após a tag `v0.4.1-beta`. O painel recebeu essas atualizações pelo GitHub Pages. A versão do pacote Python permanece `0.4.1b0`. O contrato v4 e o acervo de referência foram preservados.
+
+### Adicionado
+
+- Seção **Sobre os dados e a metodologia** no painel e [documentação científica](docs/METODOLOGIA.md) sobre fontes, interpretação dos resultados e revisões manuais.
+- [Ensaio local de atualização e restauração](scripts/ensaiar_atualizacao.py) em diretório temporário, com validação dos IDs, dos totais e dos arquivos restaurados.
+- Testes de certificados inválidos, preservação do cache, registros incompletos, curadoria, contagens, exportação por escopo e navegação por teclado.
+
+### Alterado
+
+- O painel distingue os totais do acervo dos resultados filtrados e explica por que os gráficos preservam alternativas e o CSV reúne as produções de cada defesa em uma linha.
+- O [guia de manutenção](docs/MANUTENCAO.md) reúne os procedimentos de revisão, atualização e restauração. A equipe descontinuou `develop` e passou a usar branches curtas com PR direto para `main`.
+
+### Corrigido
+
+- A aprovação humana preserva a confiança original e registra a revisão em `curado_humano`. A mudança vale para novas decisões. Os valores históricos não foram recalculados.
+- O coletor do IFC mantém no manifesto defesas com autoria e ano mesmo sem URL da dissertação. Também reserva os IDs das URLs conhecidas antes de buscar correspondências por nome.
+- O diálogo de detalhes recebe foco ao abrir. Os controles móveis ganharam áreas de toque maiores e textos mais legíveis.
+- O Git preserva LF nos arquivos verificados do painel e do Elementor. Os testes de LLM simulam o cliente do SDK para evitar falhas de inicialização SSL no Windows ao limpar o ambiente.
+
+### Segurança
+
+- O coletor do IFC e o eduCAPES verificam certificados TLS. O download de PDFs usa validação por padrão.
+- Os jobs de verificação e publicação do Pages exigem a branch `main`, inclusive em disparos manuais.
+
+**Histórico de integração** — [Coleta e publicação #12](https://github.com/regi-lpf/lemeept/pull/12) · [Dados e painel #13](https://github.com/regi-lpf/lemeept/pull/13) · [Operação #14](https://github.com/regi-lpf/lemeept/pull/14) · [Fluxo de manutenção #15](https://github.com/regi-lpf/lemeept/pull/15)
+
+---
+
 ## [0.4.1-beta] — Auditoria Anti-Overengineering (Ondas 1–3), Smoke Tests E2E, Performance e UX/Acessibilidade
 
 ### Adicionado
