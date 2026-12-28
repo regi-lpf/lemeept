@@ -82,7 +82,7 @@ uv run lemeept-extractor extract
 
 - **Registros existentes.** Use `uv run lemeept-extractor llm --sync-deterministico` para sincronizar campos determinísticos sem nova inferência. Esse comando não classifica novas defesas.
 - **Novas classificações.** Com o provedor autorizado, execute `uv run lemeept-extractor llm`. Para investigar um caso, use `--id EPT-0001` em `extract` ou `llm`. A extração aceita `--forcar`. A inferência exige `--sobrescrever` para substituir registros existentes e também `--forcar-curados` para os já revisados.
-- **Curadoria.** Confira o [CSV de pendências](public/revisao_epistemologica_pendente.csv) quando existir. Preserve UTF-8 com BOM e o separador `;`. Informe `APROVADO` com o valor de `base_epistemologica_aprovada` ou `MANTER_NULO` em `status_curadoria`. Novas decisões registram `curado_humano` e preservam a confiança original.
+- **Curadoria.** Se houver [pendências](public/revisao_epistemologica_pendente.csv), preserve o formato CSV em UTF-8 com BOM e o separador `;`. Para aprovar uma base, marque `APROVADO` em `status_curadoria` e preencha `base_epistemologica_aprovada`. Para confirmar que a base deve permanecer vazia, marque `MANTER_NULO`. Ambas as decisões registram `curado_humano` e preservam a confiança original.
 - **Compilação.** Execute `uv run lemeept-extractor compile`. O comando aplica as decisões aos registros, gera o JSON e reescreve o CSV ou o remove quando não restam pendências. Compare IDs, totais e diferenças com a curadoria antes de integrar.
 
 ## 4. Painel e Elementor
